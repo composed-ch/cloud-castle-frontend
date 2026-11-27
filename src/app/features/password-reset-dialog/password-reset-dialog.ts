@@ -5,7 +5,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { firstValueFrom } from 'rxjs';
 import { PasswordResetApi } from '../../core/services/password-reset-api';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -36,20 +35,12 @@ export class PasswordResetDialog {
     email: ['', [Validators.required, Validators.email]],
   });
 
-  async send() {
+  send() {
     if (this.form.invalid) return;
     this.loading.set(true);
-    try {
-      await firstValueFrom(this.passwordReset.requestReset(this.form.getRawValue().email));
-      // TODO: Generic message (same for success/failure)?
-      // TODO: translations
+    this.passwordReset.requestReset(this.form.getRawValue().email).subscribe(() => {
       this.snack.open(this.translate.instant('EMAIL_SENT'), 'OK', { duration: 5000 });
       this.dialogRef.close();
-    } catch {
-      this.snack.open(this.translate.instant('EMAIL_SENT'), 'OK', { duration: 5000 });
-      this.dialogRef.close();
-    } finally {
-      this.loading.set(false);
-    }
+    });
   }
 }

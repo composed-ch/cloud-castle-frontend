@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
-import { Subject, of, throwError } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { PasswordResetDialog } from './password-reset-dialog';
 import { PasswordResetApi } from '../../core/services/password-reset-api';
 
@@ -48,7 +48,7 @@ describe('PasswordResetDialog', () => {
   }
 
   it('disables the send button while the request is pending', () => {
-    passwordReset.requestReset.mockReturnValue(new Subject<boolean>());
+    passwordReset.requestReset.mockReturnValue(new Subject<void>());
 
     submit('alice@example.com');
 
@@ -57,21 +57,10 @@ describe('PasswordResetDialog', () => {
     expect(close).not.toHaveBeenCalled();
   });
 
-  it('confirms and closes once the request is done', async () => {
-    passwordReset.requestReset.mockReturnValue(of(true));
+  it('confirms and closes once the request is done', () => {
+    passwordReset.requestReset.mockReturnValue(of(undefined));
 
     submit('alice@example.com');
-    await fixture.whenStable();
-
-    expect(snackOpen).toHaveBeenCalledWith('EMAIL_SENT', 'OK', expect.anything());
-    expect(close).toHaveBeenCalled();
-  });
-
-  it('shows the same confirmation when the request fails', async () => {
-    passwordReset.requestReset.mockReturnValue(throwError(() => new Error('500')));
-
-    submit('alice@example.com');
-    await fixture.whenStable();
 
     expect(snackOpen).toHaveBeenCalledWith('EMAIL_SENT', 'OK', expect.anything());
     expect(close).toHaveBeenCalled();

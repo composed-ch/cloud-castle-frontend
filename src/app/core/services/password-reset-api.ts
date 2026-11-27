@@ -8,12 +8,9 @@ export class PasswordResetApi {
   private http = inject(HttpClient);
   private readonly base = `${environment.backendUrl}`;
 
-  requestReset(email: string): Observable<boolean> {
+  requestReset(email: string): Observable<void> {
     const url = `${this.base}/password/reset`;
-    return this.http.post<void>(url, { email }).pipe(
-      map(() => true),
-      catchError(() => of(true)),
-    );
+    return this.http.post<void>(url, { email }).pipe(catchError(() => of(undefined)));
   }
 
   confirmReset(email: string, token: string, password: string): Observable<boolean> {
