@@ -15,7 +15,7 @@ body {
 }
 
 .mat-mdc-snack-bar-container.error-snackbar {
-    --mdc-snackbar-container-color: var(--mat-sys-error-container);
-    --mdc-snackbar-supporting-text-color: var(--mat-sys-on-error-container);
+    --mat-snack-bar-container-color: var(--mat-sys-error-container);
+    --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
     --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
 }
