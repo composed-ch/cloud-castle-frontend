@@ -1,6 +1,6 @@
 <h2>{{ 'LOGIN' | translate }}</h2>
 
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="page-form">
   <mat-form-field appearance="fill">
     <mat-label>{{ 'USERNAME' | translate }}</mat-label>
     <input matInput formControlName="username" required />
