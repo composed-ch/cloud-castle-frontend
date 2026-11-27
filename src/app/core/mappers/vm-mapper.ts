@@ -1,8 +1,16 @@
 import { Vm } from '../models/vm';
 import { State } from '../models/state';
 
-function isState(value: any): value is State {
-    return Object.values(State).includes(value);
+export interface RawVm {
+    id: string;
+    name: string;
+    labels?: Vm['labels'] | null;
+    ip?: string | null;
+    state?: string;
+}
+
+function isState(value: unknown): value is State {
+    return (Object.values(State) as unknown[]).includes(value);
 }
 
 export function toState(value: unknown): State {
@@ -13,7 +21,7 @@ function toIp(value: unknown): string | null {
     return typeof value === 'string' && value !== '' && value !== '<nil>' ? value : null;
 }
 
-export function mapVm(raw: any): Vm {
+export function mapVm(raw: RawVm): Vm {
     return {
         id: raw.id,
         name: raw.name,
@@ -23,6 +31,6 @@ export function mapVm(raw: any): Vm {
     };
 }
 
-export function mapVms(rawArray: any[]): Vm[] {
+export function mapVms(rawArray: RawVm[]): Vm[] {
     return rawArray.map(mapVm);
 }
