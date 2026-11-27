@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, DestroyRef, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
@@ -32,11 +33,13 @@ import { TranslateModule } from '@ngx-translate/core';
 export class VmCardComponent {
   @Input() vm!: Vm;
   pollingAction: 'start' | 'stop' | null = null;
-  constructor(private vmService: VmService) { }
+  constructor(private vmService: VmService, private destroyRef: DestroyRef) { }
 
   start() {
     this.pollingAction = 'start';
-    this.vmService.start(this.vm.id).subscribe({
+    this.vmService.start(this.vm.id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.pollVmState();
       },
@@ -48,7 +51,9 @@ export class VmCardComponent {
 
   stop() {
     this.pollingAction = 'stop';
-    this.vmService.stop(this.vm.id).subscribe({
+    this.vmService.stop(this.vm.id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.pollVmState();
       },
@@ -59,7 +64,9 @@ export class VmCardComponent {
   }
 
   sync() {
-    this.vmService.sync(this.vm.id).subscribe((response) => {
+    this.vmService.sync(this.vm.id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((response) => {
       this.vm.state = response.state;
       if (this.isFinalState(this.vm.state)) this.pollingAction = null;
     });
@@ -70,7 +77,8 @@ export class VmCardComponent {
       take(120),
       switchMap(() => this.vmService.sync(this.vm.id)),
       takeWhile(response => !this.isFinalState(response.state), true),
-      finalize(() => this.pollingAction = null)
+      finalize(() => this.pollingAction = null),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (response) => {
         this.vm.state = response.state;

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { VmCardComponent } from './vm-card.component';
 import { VmService } from '../../core/services/vm.service';
@@ -7,7 +7,7 @@ import { Vm } from '../../core/models/vm.model';
 import { State } from '../../core/models/state.enum';
 
 describe('VmCardComponent.getLabelsTooltip', () => {
-  const component = new VmCardComponent(null as any);
+  const component = new VmCardComponent(null as any, null as any);
 
   const baseVm: Vm = {
     id: 'vm-1',
@@ -98,5 +98,31 @@ describe('VmCardComponent polling', () => {
 
     tick(POLL_INTERVAL_MS * 10);
     expect(vmService.sync).toHaveBeenCalledTimes(MAX_POLLS);
+  }));
+
+  it('stops polling when the card is destroyed (B2)', fakeAsync(() => {
+    vmService.sync.and.returnValue(of({ state: State.Starting }));
+
+    clickStart();
+    tick(POLL_INTERVAL_MS);
+    expect(vmService.sync).toHaveBeenCalledTimes(1);
+
+    fixture.destroy();
+    tick(POLL_INTERVAL_MS * 5);
+
+    expect(vmService.sync).toHaveBeenCalledTimes(1);
+  }));
+
+  it('does not start polling when destroyed while the start request is pending (B2)', fakeAsync(() => {
+    const startResponse = new Subject<void>();
+    vmService.start.and.returnValue(startResponse);
+    vmService.sync.and.returnValue(of({ state: State.Starting }));
+
+    clickStart();
+    fixture.destroy();
+    startResponse.next();
+    tick(POLL_INTERVAL_MS * 5);
+
+    expect(vmService.sync).not.toHaveBeenCalled();
   }));
 });
