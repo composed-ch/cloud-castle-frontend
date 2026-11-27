@@ -15,6 +15,7 @@
     "START": "VM starten",
     "STOP": "VM stoppen",
     "SYNC": "Synchronisieren",
+    "NO_PUBLIC_IP": "Keine öffentliche IP",
     "VM_ACTION_FORBIDDEN": "Du darfst diese VM nicht steuern.",
     "VM_NOT_FOUND": "Diese VM wurde nicht gefunden. Möglicherweise wurde sie entfernt.",
     "VM_ACTION_FAILED": "Aktion fehlgeschlagen, bitte erneut versuchen.",

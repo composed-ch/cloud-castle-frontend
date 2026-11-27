@@ -8,6 +8,6 @@ export interface Vm {
     group?: string;
     owner?: string;
   };
-  ip: string;
+  ip: string | null;
   state: State;
 }

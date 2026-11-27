@@ -9,13 +9,16 @@ export function toState(value: unknown): State {
     return isState(value) ? value : State.Error;
 }
 
+function toIp(value: unknown): string | null {
+    return typeof value === 'string' && value !== '' && value !== '<nil>' ? value : null;
+}
 
 export function mapVm(raw: any): Vm {
     return {
         id: raw.id,
         name: raw.name,
         labels: raw.labels ?? {},
-        ip: raw.ip,
+        ip: toIp(raw.ip),
         state: toState(raw.state)
     };
 }

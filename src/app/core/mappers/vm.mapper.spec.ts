@@ -33,4 +33,10 @@ describe('mapVm', () => {
   it('uses empty labels when labels is null', () => {
     expect(mapVm({ ...raw, labels: null }).labels).toEqual({});
   });
+
+  for (const ip of ['<nil>', '', null, undefined]) {
+    it(`maps ip ${JSON.stringify(ip)} to null (no public IP)`, () => {
+      expect(mapVm({ ...raw, ip }).ip).toBeNull();
+    });
+  }
 });

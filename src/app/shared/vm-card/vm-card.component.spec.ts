@@ -61,6 +61,19 @@ describe('VmCardComponent', () => {
     expect(title.injector.get(MatTooltip).message).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
   });
 
+  it('shows the IP address', () => {
+    expect(fixture.nativeElement.querySelector('mat-card-subtitle').textContent).toContain('IP: 10.0.0.1');
+  });
+
+  it('says so when the VM has no public IP', () => {
+    fixture.componentInstance.vm.ip = null;
+    fixture.detectChanges();
+
+    const subtitle = fixture.nativeElement.querySelector('mat-card-subtitle').textContent;
+    expect(subtitle).toContain('NO_PUBLIC_IP');
+    expect(subtitle).not.toContain('IP:');
+  });
+
   it('disables Stop while a start is in progress (B5)', () => {
     vmService.start.and.returnValue(new Subject<void>());
 
