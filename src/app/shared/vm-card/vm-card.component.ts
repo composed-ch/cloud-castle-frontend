@@ -37,6 +37,14 @@ export class VmCardComponent {
   readonly labelsTooltip = labelsTooltip;
   constructor(private vmService: VmService, private destroyRef: DestroyRef) { }
 
+  get canStart(): boolean {
+    return this.pollingAction === null && this.vm.state !== State.Running;
+  }
+
+  get canStop(): boolean {
+    return this.pollingAction === null && this.vm.state !== State.Stopped;
+  }
+
   start() {
     this.pollingAction = 'start';
     this.vmService.start(this.vm.id).pipe(

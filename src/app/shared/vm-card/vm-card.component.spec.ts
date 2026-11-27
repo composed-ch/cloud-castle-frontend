@@ -45,13 +45,50 @@ describe('VmCardComponent', () => {
     fixture.detectChanges();
   }
 
+  function setState(state: State) {
+    fixture.componentInstance.vm.state = state;
+    fixture.detectChanges();
+  }
+
   it('shows the labels as tooltip on the card title', () => {
     const title = fixture.debugElement.query(By.css('mat-card-title'));
 
     expect(title.injector.get(MatTooltip).message).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
   });
 
-  it('re-enables the start button once the VM is running', fakeAsync(() => {
+  it('disables Stop while a start is in progress (B5)', () => {
+    vmService.start.and.returnValue(new Subject<void>());
+
+    clickStart();
+
+    expect(button('Stop VM').disabled).toBeTrue();
+  });
+
+  it('disables Start while a stop is in progress (B5)', () => {
+    vmService.stop.and.returnValue(new Subject<void>());
+    setState(State.Running);
+
+    button('Stop VM').click();
+    fixture.detectChanges();
+
+    expect(button('Start VM').disabled).toBeTrue();
+  });
+
+  it('disables Start but not Stop when the VM is running (B5)', () => {
+    setState(State.Running);
+
+    expect(button('Start VM').disabled).toBeTrue();
+    expect(button('Stop VM').disabled).toBeFalse();
+  });
+
+  it('disables Stop but not Start when the VM is stopped (B5)', () => {
+    setState(State.Stopped);
+
+    expect(button('Start VM').disabled).toBeFalse();
+    expect(button('Stop VM').disabled).toBeTrue();
+  });
+
+  it('ends the start action once the VM is running', fakeAsync(() => {
     vmService.sync.and.returnValue(of({ state: State.Running }));
 
     clickStart();
@@ -60,7 +97,8 @@ describe('VmCardComponent', () => {
     tick(POLL_INTERVAL_MS);
     fixture.detectChanges();
 
-    expect(button('Start VM').disabled).toBeFalse();
+    expect(button('Start VM').querySelector('mat-progress-spinner')).toBeNull();
+    expect(button('Stop VM').disabled).toBeFalse();
     expect(fixture.nativeElement.textContent).toContain('RUNNING');
   }));
 

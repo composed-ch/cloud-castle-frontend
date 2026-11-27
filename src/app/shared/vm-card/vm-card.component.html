@@ -16,7 +16,7 @@
 
   <mat-card-actions>
     <button mat-icon-button matTooltip="{{ 'START' | translate }}" aria-label="Start VM" (click)="start()"
-      [disabled]="pollingAction === 'start'">
+      [disabled]="!canStart">
       <ng-container *ngIf="pollingAction !== 'start'; else loading">
         <mat-icon>play_arrow</mat-icon>
       </ng-container>
@@ -27,7 +27,7 @@
     </button>
 
     <button mat-icon-button matTooltip="{{ 'STOP' | translate }}" aria-label="Stop VM" (click)="stop()"
-      [disabled]="pollingAction === 'stop'">
+      [disabled]="!canStop">
       <ng-container *ngIf="pollingAction !== 'stop'; else loading">
         <mat-icon>stop</mat-icon>
       </ng-container>
