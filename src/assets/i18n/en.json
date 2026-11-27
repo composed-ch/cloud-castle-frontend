@@ -26,6 +26,6 @@
   "PASSWORD_CHANGED": "Password changed. You can now log in.",
   "BACK_TO_LOGIN": "Back to login",
   "REQUIRED": "This field is required.",
-  "MUST_CONTAIN_8_UNIQUE_CHARACTERS": "Use at least 8 different characters",
+  "MIN_UNIQUE_CHARACTERS": "Use at least {{required}} different characters",
   "PASSWORDS_DO_NOT_MATCH": "Passwords do not match."
 }

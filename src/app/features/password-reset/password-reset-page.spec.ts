@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { provideTranslateService } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { routes } from '../../app.routes';
 import { PasswordResetPage } from './password-reset-page';
@@ -63,6 +63,25 @@ describe('PasswordResetPage', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', expect.anything());
+  });
+
+  it('tells the user how many different characters the password needs', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      MIN_UNIQUE_CHARACTERS: 'Use at least {{required}} different characters',
+    });
+    translate.use('en');
+    const fixture = TestBed.createComponent(PasswordResetPage);
+    fixture.detectChanges();
+
+    const password = fixture.componentInstance.resetForm.controls.password;
+    password.setValue('aaaa');
+    password.markAsTouched();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain(
+      'Use at least 8 different characters',
+    );
   });
 
   for (const [label, control] of [
