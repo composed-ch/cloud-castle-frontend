@@ -45,6 +45,8 @@ describe('Auth.login', () => {
     expect(result).toBe('success');
     expect(localStorage.getItem('jwt')).toBe('jwt-token');
     expect(localStorage.getItem('username')).toBe('alice');
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(auth.username()).toBe('alice');
   });
 
   it('reports invalid credentials on 401, without treating it as an expired session (B7)', () => {

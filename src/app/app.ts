@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,7 +20,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
     MatButtonToggleModule
   ],
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css'
 })
 export class App {
@@ -30,12 +30,10 @@ export class App {
 
   title = 'Composed Cloud Castle';
   currentYear = new Date().getFullYear();
-  currentLang: string;
+  readonly currentLang = signal(localStorage.getItem('appLanguage') || 'en');
 
   constructor() {
-    const savedLang = localStorage.getItem("appLanguage");
-    this.currentLang = savedLang ? savedLang : 'en';
-    this.translate.setFallbackLang(this.currentLang);
+    this.translate.setFallbackLang(this.currentLang());
   }
 
   logout() {
@@ -44,6 +42,7 @@ export class App {
   }
 
   switchLanguage(lang: string) {
+    this.currentLang.set(lang);
     this.translate.use(lang);
     localStorage.setItem('appLanguage', lang);
   }

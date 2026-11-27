@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { App } from './app';
+import { Auth } from './core/services/auth';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -46,6 +47,17 @@ describe('App', () => {
       expect(el.querySelector('.username')).toBeNull();
       expect(findButton(el, 'Logout')).toBeUndefined();
     });
+
+    it('shows the username once the user logs in', () => {
+      const { fixture, el } = render();
+
+      TestBed.inject(Auth).login('alice', 'secret').subscribe();
+      TestBed.inject(HttpTestingController).expectOne(() => true).flush({ token: 'token' });
+      fixture.detectChanges();
+
+      expect(el.querySelector('.username')?.textContent).toContain('alice');
+      expect(findButton(el, 'Logout')).toBeDefined();
+    });
   });
 
   describe('when logged in', () => {
@@ -70,16 +82,26 @@ describe('App', () => {
       expect(localStorage.getItem('username')).toBeNull();
       expect(navigate).toHaveBeenCalledWith(['/login']);
     });
+
+    it('hides the username and logout button when the session ends elsewhere', () => {
+      const { fixture, el } = render();
+
+      TestBed.inject(Auth).logout();
+      fixture.detectChanges();
+
+      expect(el.querySelector('.username')).toBeNull();
+      expect(findButton(el, 'Logout')).toBeUndefined();
+    });
   });
 
   describe('language', () => {
     it('should default to en', () => {
-      expect(render().fixture.componentInstance.currentLang).toBe('en');
+      expect(render().fixture.componentInstance.currentLang()).toBe('en');
     });
 
     it('should preselect the saved language', () => {
       localStorage.setItem('appLanguage', 'de');
-      expect(render().fixture.componentInstance.currentLang).toBe('de');
+      expect(render().fixture.componentInstance.currentLang()).toBe('de');
     });
 
     it('should switch and persist the language', () => {

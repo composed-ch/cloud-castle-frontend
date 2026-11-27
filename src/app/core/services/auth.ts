@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, map, catchError, of } from 'rxjs';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -9,6 +9,11 @@ export type LoginResult = 'success' | 'invalid-credentials' | 'error';
 export class Auth {
   private http = inject(HttpClient);
   private readonly url = `${environment.backendUrl}/login`;
+  private readonly token = signal(localStorage.getItem('jwt'));
+  private readonly user = signal(localStorage.getItem('username'));
+
+  readonly username = this.user.asReadonly();
+  readonly isLoggedIn = computed(() => !!this.token());
 
   login(username: string, password: string): Observable<LoginResult> {
     username = username.toLowerCase();
@@ -16,6 +21,8 @@ export class Auth {
       map((response: { token: string; }): LoginResult => {
         localStorage.setItem('username', username);
         localStorage.setItem('jwt', response.token);
+        this.user.set(username);
+        this.token.set(response.token);
         return 'success';
       }),
       catchError((error: HttpErrorResponse) =>
@@ -27,13 +34,7 @@ export class Auth {
   logout(): void {
     localStorage.removeItem('username');
     localStorage.removeItem('jwt');
-  }
-
-  isLoggedIn(): boolean {
-    return !!localStorage.getItem('jwt');
-  }
-
-  get username(): string | null {
-    return localStorage.getItem('username');
+    this.user.set(null);
+    this.token.set(null);
   }
 }
