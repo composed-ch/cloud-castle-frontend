@@ -66,6 +66,10 @@ describe('VmCard', () => {
     expect(title.injector.get(MatTooltip).message).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
   });
 
+  it('hides the decorative image from screen readers', () => {
+    expect(fixture.nativeElement.querySelector('img').getAttribute('alt')).toBe('');
+  });
+
   it('shows the IP address', () => {
     expect(fixture.nativeElement.querySelector('mat-card-subtitle').textContent).toContain('IP: 10.0.0.1');
   });
