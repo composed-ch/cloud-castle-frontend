@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, DestroyRef, ChangeDetectionStrategy, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
@@ -31,7 +31,7 @@ import { labelsTooltip } from './labels-tooltip';
     MatProgressSpinnerModule
   ],
   templateUrl: './vm-card.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./vm-card.css']
 })
 export class VmCard {
@@ -40,55 +40,50 @@ export class VmCard {
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
 
-  @Input() vm!: Vm;
-  pollingAction: 'start' | 'stop' | null = null;
+  readonly vm = input.required<Vm>();
+  readonly state = linkedSignal(() => this.vm().state);
+  readonly pollingAction = signal<'start' | 'stop' | null>(null);
+  readonly canStart = computed(() => this.pollingAction() === null && this.state() !== State.Running);
+  readonly canStop = computed(() => this.pollingAction() === null && this.state() !== State.Stopped);
   readonly labelsTooltip = labelsTooltip;
 
-  get canStart(): boolean {
-    return this.pollingAction === null && this.vm.state !== State.Running;
-  }
-
-  get canStop(): boolean {
-    return this.pollingAction === null && this.vm.state !== State.Stopped;
-  }
-
   start() {
-    this.pollingAction = 'start';
-    this.vmApi.start(this.vm.id).pipe(
+    this.pollingAction.set('start');
+    this.vmApi.start(this.vm().id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
         this.pollVmState();
       },
       error: (err) => {
-        this.pollingAction = null;
+        this.pollingAction.set(null);
         this.showError(err);
       }
     });
   }
 
   stop() {
-    this.pollingAction = 'stop';
-    this.vmApi.stop(this.vm.id).pipe(
+    this.pollingAction.set('stop');
+    this.vmApi.stop(this.vm().id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
         this.pollVmState();
       },
       error: (err) => {
-        this.pollingAction = null;
+        this.pollingAction.set(null);
         this.showError(err);
       }
     });
   }
 
   sync() {
-    this.vmApi.sync(this.vm.id).pipe(
+    this.vmApi.sync(this.vm().id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (response) => {
-        this.vm.state = response.state;
-        if (this.isFinalState(this.vm.state)) this.pollingAction = null;
+        this.state.set(response.state);
+        if (this.isFinalState(response.state)) this.pollingAction.set(null);
       },
       error: (err) => this.showError(err)
     });
@@ -97,13 +92,13 @@ export class VmCard {
   private pollVmState() {
     interval(2000).pipe(
       take(120),
-      switchMap(() => this.vmApi.sync(this.vm.id)),
+      switchMap(() => this.vmApi.sync(this.vm().id)),
       takeWhile(response => !this.isFinalState(response.state), true),
-      finalize(() => this.pollingAction = null),
+      finalize(() => this.pollingAction.set(null)),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (response) => {
-        this.vm.state = response.state;
+        this.state.set(response.state);
       },
       error: (err) => this.showError(err)
     });

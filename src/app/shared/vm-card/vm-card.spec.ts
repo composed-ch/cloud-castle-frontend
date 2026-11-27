@@ -15,6 +15,7 @@ describe('VmCard', () => {
   let fixture: ComponentFixture<VmCard>;
   let vmApi: MockedObject<Pick<VmApi, 'start' | 'stop' | 'sync'>>;
   let snackOpen: Mock;
+  let vm: Vm;
 
   const POLL_INTERVAL_MS = 2000;
   const MAX_POLLS = 120;
@@ -31,14 +32,15 @@ describe('VmCard', () => {
 
     snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
 
-    fixture = TestBed.createComponent(VmCard);
-    fixture.componentInstance.vm = {
+    vm = {
       id: 'vm-1',
       name: 'sv-01',
       ip: '10.0.0.1',
       state: State.Stopped,
       labels: { context: 'ict-101', group: 'class-a', owner: 'alice' },
     };
+    fixture = TestBed.createComponent(VmCard);
+    fixture.componentRef.setInput('vm', vm);
     fixture.detectChanges();
   });
 
@@ -54,7 +56,7 @@ describe('VmCard', () => {
   }
 
   function setState(state: State) {
-    fixture.componentInstance.vm.state = state;
+    fixture.componentRef.setInput('vm', { ...vm, state });
     fixture.detectChanges();
   }
 
@@ -69,7 +71,7 @@ describe('VmCard', () => {
   });
 
   it('says so when the VM has no public IP', () => {
-    fixture.componentInstance.vm.ip = null;
+    fixture.componentRef.setInput('vm', { ...vm, ip: null });
     fixture.detectChanges();
 
     const subtitle = fixture.nativeElement.querySelector('mat-card-subtitle').textContent;
@@ -122,6 +124,18 @@ describe('VmCard', () => {
     expect(button('Start VM').querySelector('mat-progress-spinner')).toBeNull();
     expect(button('Stop VM').disabled).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('RUNNING');
+  });
+
+  it('keeps the new state locally instead of changing the vm passed in', () => {
+    vi.useFakeTimers();
+    vmApi.sync.mockReturnValue(of({ state: State.Running }));
+
+    clickStart();
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('RUNNING');
+    expect(vm.state).toBe(State.Stopped);
   });
 
   it('re-enables the start button when the VM never reaches a final state (B1)', () => {
