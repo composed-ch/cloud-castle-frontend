@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
@@ -8,7 +9,7 @@ import { State } from '../../core/models/state.enum';
 
 describe('DashboardPageComponent', () => {
   let fixture: ComponentFixture<DashboardPageComponent>;
-  let vmService: jasmine.SpyObj<VmService>;
+  let vmService: MockedObject<Pick<VmService, 'getVms' | 'start' | 'stop' | 'sync'>>;
 
   const vm = (id: string): Vm => ({
     id,
@@ -19,7 +20,7 @@ describe('DashboardPageComponent', () => {
   });
 
   beforeEach(async () => {
-    vmService = jasmine.createSpyObj<VmService>('VmService', ['getVms', 'start', 'stop', 'sync']);
+    vmService = { getVms: vi.fn(), start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [DashboardPageComponent, TranslateModule.forRoot()],
@@ -38,7 +39,7 @@ describe('DashboardPageComponent', () => {
   }
 
   it('shows one card per VM', () => {
-    vmService.getVms.and.returnValue(of([vm('1'), vm('2')]));
+    vmService.getVms.mockReturnValue(of([vm('1'), vm('2')]));
 
     const el = render();
 
@@ -47,7 +48,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('shows a loading indicator while the VMs are loading (B7)', () => {
-    vmService.getVms.and.returnValue(new Subject<Vm[]>());
+    vmService.getVms.mockReturnValue(new Subject<Vm[]>());
 
     const el = render();
 
@@ -56,7 +57,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('says so when the user has no VMs (B7)', () => {
-    vmService.getVms.and.returnValue(of([]));
+    vmService.getVms.mockReturnValue(of([]));
 
     const el = render();
 
@@ -65,7 +66,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('shows an error message when loading fails (B7)', () => {
-    vmService.getVms.and.returnValue(throwError(() => new Error('500')));
+    vmService.getVms.mockReturnValue(throwError(() => new Error('500')));
 
     const el = render();
 
@@ -75,10 +76,10 @@ describe('DashboardPageComponent', () => {
   });
 
   it('loads again when the user retries after an error (B7)', () => {
-    vmService.getVms.and.returnValue(throwError(() => new Error('500')));
+    vmService.getVms.mockReturnValue(throwError(() => new Error('500')));
     const el = render();
 
-    vmService.getVms.and.returnValue(of([vm('1')]));
+    vmService.getVms.mockReturnValue(of([vm('1')]));
     el.querySelector<HTMLButtonElement>('button.retry')!.click();
     fixture.detectChanges();
 

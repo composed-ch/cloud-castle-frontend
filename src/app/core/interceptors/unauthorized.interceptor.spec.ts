@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -7,7 +8,7 @@ import { unauthorizedInterceptor } from './unauthorized.interceptor';
 describe('unauthorizedInterceptor', () => {
   let http: HttpClient;
   let httpMock: HttpTestingController;
-  let navigate: jasmine.Spy;
+  let navigate: Mock;
 
   beforeEach(() => {
     localStorage.clear();
@@ -24,8 +25,8 @@ describe('unauthorizedInterceptor', () => {
 
     http = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);
-    spyOn(console, 'error');
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => {

@@ -1,3 +1,4 @@
+import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,12 +8,12 @@ import { PasswordResetPageComponent } from './password-reset-page.component';
 import { PasswordResetService } from '../../core/services/password-reset.service';
 
 describe('PasswordResetPageComponent', () => {
-  let passwordReset: jasmine.SpyObj<PasswordResetService>;
-  let navigate: jasmine.Spy;
-  let snackOpen: jasmine.Spy;
+  let passwordReset: MockedObject<Pick<PasswordResetService, 'confirmReset'>>;
+  let navigate: Mock;
+  let snackOpen: Mock;
 
   beforeEach(async () => {
-    passwordReset = jasmine.createSpyObj<PasswordResetService>('PasswordResetService', ['confirmReset']);
+    passwordReset = { confirmReset: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [PasswordResetPageComponent, TranslateModule.forRoot()],
@@ -23,8 +24,8 @@ describe('PasswordResetPageComponent', () => {
       ],
     }).compileComponents();
 
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    snackOpen = spyOn(MatSnackBar.prototype, 'open');
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
   });
 
   function submitValidForm() {
@@ -40,22 +41,22 @@ describe('PasswordResetPageComponent', () => {
   }
 
   it('goes to /login and confirms the change after a successful reset (B6)', () => {
-    passwordReset.confirmReset.and.returnValue(of(true));
+    passwordReset.confirmReset.mockReturnValue(of(true));
 
     submitValidForm();
 
     expect(passwordReset.confirmReset).toHaveBeenCalledWith('alice@example.com', 'reset-token', 'abcdefgh1');
     expect(navigate).toHaveBeenCalledWith(['/login']);
-    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'OK', jasmine.anything());
+    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'OK', expect.anything());
   });
 
   it('stays on the page and shows an error when the reset fails', () => {
-    passwordReset.confirmReset.and.returnValue(of(false));
+    passwordReset.confirmReset.mockReturnValue(of(false));
 
     submitValidForm();
 
     expect(navigate).not.toHaveBeenCalled();
-    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', jasmine.anything());
+    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', expect.anything());
   });
 
   for (const [label, control] of [['Show password', 'password'], ['Show password confirmation', 'confirm']]) {

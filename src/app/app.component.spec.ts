@@ -61,7 +61,7 @@ describe('AppComponent', () => {
 
     it('should clear the session and navigate to /login on logout', () => {
       const { el } = render();
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
       findButton(el, 'Logout')!.click();
 

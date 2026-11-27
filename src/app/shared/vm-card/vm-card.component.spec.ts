@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import type { Mock, MockedObject } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,23 +13,23 @@ import { State } from '../../core/models/state.enum';
 
 describe('VmCardComponent', () => {
   let fixture: ComponentFixture<VmCardComponent>;
-  let vmService: jasmine.SpyObj<VmService>;
-  let snackOpen: jasmine.Spy;
+  let vmService: MockedObject<Pick<VmService, 'start' | 'stop' | 'sync'>>;
+  let snackOpen: Mock;
 
   const POLL_INTERVAL_MS = 2000;
   const MAX_POLLS = 120;
 
   beforeEach(async () => {
-    vmService = jasmine.createSpyObj<VmService>('VmService', ['start', 'stop', 'sync']);
-    vmService.start.and.returnValue(of(undefined));
-    vmService.stop.and.returnValue(of(undefined));
+    vmService = { start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
+    vmService.start.mockReturnValue(of(undefined));
+    vmService.stop.mockReturnValue(of(undefined));
 
     await TestBed.configureTestingModule({
       imports: [VmCardComponent, TranslateModule.forRoot()],
       providers: [{ provide: VmService, useValue: vmService }],
     }).compileComponents();
 
-    snackOpen = spyOn(MatSnackBar.prototype, 'open');
+    snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
 
     fixture = TestBed.createComponent(VmCardComponent);
     fixture.componentInstance.vm = {
@@ -40,6 +41,8 @@ describe('VmCardComponent', () => {
     };
     fixture.detectChanges();
   });
+
+  afterEach(() => vi.useRealTimers());
 
   function button(label: string): HTMLButtonElement {
     return fixture.nativeElement.querySelector(`button[aria-label="${label}"]`);
@@ -75,107 +78,111 @@ describe('VmCardComponent', () => {
   });
 
   it('disables Stop while a start is in progress (B5)', () => {
-    vmService.start.and.returnValue(new Subject<void>());
+    vmService.start.mockReturnValue(new Subject<void>());
 
     clickStart();
 
-    expect(button('Stop VM').disabled).toBeTrue();
+    expect(button('Stop VM').disabled).toBe(true);
   });
 
   it('disables Start while a stop is in progress (B5)', () => {
-    vmService.stop.and.returnValue(new Subject<void>());
+    vmService.stop.mockReturnValue(new Subject<void>());
     setState(State.Running);
 
     button('Stop VM').click();
     fixture.detectChanges();
 
-    expect(button('Start VM').disabled).toBeTrue();
+    expect(button('Start VM').disabled).toBe(true);
   });
 
   it('disables Start but not Stop when the VM is running (B5)', () => {
     setState(State.Running);
 
-    expect(button('Start VM').disabled).toBeTrue();
-    expect(button('Stop VM').disabled).toBeFalse();
+    expect(button('Start VM').disabled).toBe(true);
+    expect(button('Stop VM').disabled).toBe(false);
   });
 
   it('disables Stop but not Start when the VM is stopped (B5)', () => {
     setState(State.Stopped);
 
-    expect(button('Start VM').disabled).toBeFalse();
-    expect(button('Stop VM').disabled).toBeTrue();
+    expect(button('Start VM').disabled).toBe(false);
+    expect(button('Stop VM').disabled).toBe(true);
   });
 
-  it('ends the start action once the VM is running', fakeAsync(() => {
-    vmService.sync.and.returnValue(of({ state: State.Running }));
+  it('ends the start action once the VM is running', () => {
+    vi.useFakeTimers();
+    vmService.sync.mockReturnValue(of({ state: State.Running }));
 
     clickStart();
-    expect(button('Start VM').disabled).toBeTrue();
+    expect(button('Start VM').disabled).toBe(true);
 
-    tick(POLL_INTERVAL_MS);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
     fixture.detectChanges();
 
     expect(button('Start VM').querySelector('mat-progress-spinner')).toBeNull();
-    expect(button('Stop VM').disabled).toBeFalse();
+    expect(button('Stop VM').disabled).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('RUNNING');
-  }));
+  });
 
-  it('re-enables the start button when the VM never reaches a final state (B1)', fakeAsync(() => {
-    vmService.sync.and.returnValue(of({ state: State.Starting }));
+  it('re-enables the start button when the VM never reaches a final state (B1)', () => {
+    vi.useFakeTimers();
+    vmService.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
-    tick(POLL_INTERVAL_MS * MAX_POLLS);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS * MAX_POLLS);
     fixture.detectChanges();
 
     expect(vmService.sync).toHaveBeenCalledTimes(MAX_POLLS);
-    expect(button('Start VM').disabled).toBeFalse();
+    expect(button('Start VM').disabled).toBe(false);
 
-    tick(POLL_INTERVAL_MS * 10);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS * 10);
     expect(vmService.sync).toHaveBeenCalledTimes(MAX_POLLS);
-  }));
+  });
 
-  it('stops polling when the card is destroyed (B2)', fakeAsync(() => {
-    vmService.sync.and.returnValue(of({ state: State.Starting }));
+  it('stops polling when the card is destroyed (B2)', () => {
+    vi.useFakeTimers();
+    vmService.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
-    tick(POLL_INTERVAL_MS);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
     expect(vmService.sync).toHaveBeenCalledTimes(1);
 
     fixture.destroy();
-    tick(POLL_INTERVAL_MS * 5);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS * 5);
 
     expect(vmService.sync).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('does not start polling when destroyed while the start request is pending (B2)', fakeAsync(() => {
+  it('does not start polling when destroyed while the start request is pending (B2)', () => {
+    vi.useFakeTimers();
     const startResponse = new Subject<void>();
-    vmService.start.and.returnValue(startResponse);
-    vmService.sync.and.returnValue(of({ state: State.Starting }));
+    vmService.start.mockReturnValue(startResponse);
+    vmService.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
     fixture.destroy();
     startResponse.next();
-    tick(POLL_INTERVAL_MS * 5);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS * 5);
 
     expect(vmService.sync).not.toHaveBeenCalled();
-  }));
+  });
 
   describe('error messages (B7)', () => {
     const httpError = (status: number) => throwError(() => new HttpErrorResponse({ status }));
 
     for (const [status, key] of [[403, 'VM_ACTION_FORBIDDEN'], [404, 'VM_NOT_FOUND'], [500, 'VM_ACTION_FAILED'], [0, 'VM_ACTION_FAILED']] as const) {
       it(`shows ${key} and re-enables Start when start fails with ${status}`, () => {
-        vmService.start.and.returnValue(httpError(status));
+        vmService.start.mockReturnValue(httpError(status));
 
         clickStart();
 
-        expect(snackOpen).toHaveBeenCalledOnceWith(key, 'CLOSE', jasmine.anything());
-        expect(button('Start VM').disabled).toBeFalse();
+        expect(snackOpen).toHaveBeenCalledExactlyOnceWith(key, 'CLOSE', expect.anything());
+        expect(button('Start VM').disabled).toBe(false);
       });
     }
 
     it('shows no message on 401, which the interceptor handles', () => {
-      vmService.start.and.returnValue(httpError(401));
+      vmService.start.mockReturnValue(httpError(401));
 
       clickStart();
 
@@ -183,31 +190,32 @@ describe('VmCardComponent', () => {
     });
 
     it('shows a message when stop fails', () => {
-      vmService.stop.and.returnValue(httpError(500));
+      vmService.stop.mockReturnValue(httpError(500));
       setState(State.Running);
 
       button('Stop VM').click();
 
-      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FAILED', 'CLOSE', jasmine.anything());
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FAILED', 'CLOSE', expect.anything());
     });
 
     it('shows a message when sync fails', () => {
-      vmService.sync.and.returnValue(httpError(403));
+      vmService.sync.mockReturnValue(httpError(403));
 
       button('Sync VM').click();
 
-      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FORBIDDEN', 'CLOSE', jasmine.anything());
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FORBIDDEN', 'CLOSE', expect.anything());
     });
 
-    it('shows a message and re-enables Start when polling fails', fakeAsync(() => {
-      vmService.sync.and.returnValue(httpError(500));
+    it('shows a message and re-enables Start when polling fails', () => {
+      vi.useFakeTimers();
+      vmService.sync.mockReturnValue(httpError(500));
 
       clickStart();
-      tick(POLL_INTERVAL_MS);
+      vi.advanceTimersByTime(POLL_INTERVAL_MS);
       fixture.detectChanges();
 
-      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FAILED', 'CLOSE', jasmine.anything());
-      expect(button('Start VM').disabled).toBeFalse();
-    }));
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FAILED', 'CLOSE', expect.anything());
+      expect(button('Start VM').disabled).toBe(false);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -11,7 +12,7 @@ describe('AuthService.login', () => {
   const loginUrl = `${environment.backendUrl}/login`;
   let auth: AuthService;
   let httpMock: HttpTestingController;
-  let navigate: jasmine.Spy;
+  let navigate: Mock;
 
   beforeEach(() => {
     localStorage.clear();
@@ -24,8 +25,8 @@ describe('AuthService.login', () => {
     });
     auth = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    spyOn(console, 'error');
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
