@@ -26,7 +26,7 @@ export class PasswordResetDialog {
 
   readonly loading = signal(false);
 
-  form = this.fb.group({
+  readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
   });
 
@@ -34,7 +34,7 @@ export class PasswordResetDialog {
     if (this.form.invalid) return;
     this.loading.set(true);
     try {
-      await firstValueFrom(this.passwordReset.requestReset(this.form.value.email!));
+      await firstValueFrom(this.passwordReset.requestReset(this.form.getRawValue().email));
       // TODO: Generic message (same for success/failure)?
       // TODO: translations
       this.snack.open(this.translate.instant('EMAIL_SENT'), 'OK', { duration: 5000 });

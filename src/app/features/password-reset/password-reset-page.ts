@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -33,21 +33,19 @@ export class PasswordResetPage {
   private translate = inject(TranslateService);
   private route = inject(ActivatedRoute);
 
-  resetForm: FormGroup;
+  readonly resetForm = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, minUniqueChars(8)]],
+    confirm: ['', [Validators.required]],
+  },
+  {
+    validators: [matchFields('password', 'confirm')]
+  });
   readonly showPassword = signal(false);
   readonly showConfirm = signal(false);
   token?: string;
 
   constructor() {
-    this.resetForm = this.fb.group({
-      email:     ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, minUniqueChars(8)]],
-      confirm: ['', [Validators.required]],
-    },
-    {
-      validators: [matchFields('password', 'confirm')]
-    });
-
     this.route.paramMap.subscribe(params => {
       this.token = params.get('token') ?? undefined;
     });
@@ -64,8 +62,8 @@ export class PasswordResetPage {
   onSubmit(): void {
     if (!this.token || !this.resetForm.valid) return;
 
-    const { email, password } = this.resetForm.value;
-    this.passwordReset.confirmReset(email, this.token, password).subscribe((success: any) => {
+    const { email, password } = this.resetForm.getRawValue();
+    this.passwordReset.confirmReset(email, this.token, password).subscribe(success => {
       if (success) {
         this.router.navigate(['/login']);
         this.snackBar.open(this.translate.instant('PASSWORD_CHANGED'), 'OK', {

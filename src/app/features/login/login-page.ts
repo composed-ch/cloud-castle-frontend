@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -35,14 +35,11 @@ export class LoginPage {
   private dialog = inject(MatDialog);
   private translate = inject(TranslateService);
 
-  loginForm: FormGroup;
+  readonly loginForm = this.fb.nonNullable.group({
+    username: ['', Validators.required],
+    password: ['', Validators.required]
+  });
   readonly showPassword = signal(false);
-  constructor() {
-    this.loginForm = this.fb.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required]
-    });
-  }
 
   togglePasswordVisibility() {
     this.showPassword.update(visible => !visible);
@@ -54,7 +51,7 @@ export class LoginPage {
 
   onSubmit(): void {
     if (this.loginForm.valid) {
-      const { username, password } = this.loginForm.value;
+      const { username, password } = this.loginForm.getRawValue();
       this.auth.login(username, password).subscribe((result: LoginResult) => {
         if (result === 'success') {
           this.router.navigate(['/']);
