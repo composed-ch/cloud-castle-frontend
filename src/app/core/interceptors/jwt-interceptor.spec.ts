@@ -3,8 +3,10 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { jwtInterceptor } from './jwt-interceptor';
 import { Auth } from '../services/auth';
+import { environment } from '../../../environments/environment';
 
 describe('jwtInterceptor', () => {
+  const instancesUrl = `${environment.backendUrl}/instances`;
   let http: HttpClient;
   let httpMock: HttpTestingController;
 
@@ -16,6 +18,11 @@ describe('jwtInterceptor', () => {
     httpMock = TestBed.inject(HttpTestingController);
   }
 
+  function authorizationSentTo(url: string) {
+    http.get(url).subscribe();
+    return httpMock.expectOne(url).request.headers.get('Authorization');
+  }
+
   beforeEach(() => localStorage.clear());
 
   afterEach(() => {
@@ -23,30 +30,24 @@ describe('jwtInterceptor', () => {
     localStorage.clear();
   });
 
-  it('sends the token with requests while logged in', () => {
+  it('sends the token with requests to the backend while logged in', () => {
     localStorage.setItem('jwt', 'token');
     setup();
 
-    http.get('/api/instances').subscribe();
-
-    expect(httpMock.expectOne('/api/instances').request.headers.get('Authorization')).toBe('Bearer token');
+    expect(authorizationSentTo(instancesUrl)).toBe('Bearer token');
   });
 
   it('does not send the token with the login request', () => {
     localStorage.setItem('jwt', 'token');
     setup();
 
-    http.post('/api/login', {}).subscribe();
-
-    expect(httpMock.expectOne('/api/login').request.headers.has('Authorization')).toBe(false);
+    expect(authorizationSentTo(`${environment.backendUrl}/login`)).toBeNull();
   });
 
   it('sends no token while logged out', () => {
     setup();
 
-    http.get('/api/instances').subscribe();
-
-    expect(httpMock.expectOne('/api/instances').request.headers.has('Authorization')).toBe(false);
+    expect(authorizationSentTo(instancesUrl)).toBeNull();
   });
 
   it('stops sending the token after logout', () => {
@@ -54,8 +55,25 @@ describe('jwtInterceptor', () => {
     setup();
     TestBed.inject(Auth).logout();
 
-    http.get('/api/instances').subscribe();
+    expect(authorizationSentTo(instancesUrl)).toBeNull();
+  });
 
-    expect(httpMock.expectOne('/api/instances').request.headers.has('Authorization')).toBe(false);
+  describe('outside the backend', () => {
+    beforeEach(() => {
+      localStorage.setItem('jwt', 'token');
+      setup();
+    });
+
+    it('sends no token to other hosts', () => {
+      expect(authorizationSentTo('https://example.com/instances')).toBeNull();
+    });
+
+    it('sends no token to hosts that only start like the backend', () => {
+      expect(authorizationSentTo(`${environment.backendUrl}.example.com/instances`)).toBeNull();
+    });
+
+    it('sends no token when loading files from the frontend itself', () => {
+      expect(authorizationSentTo('/assets/i18n/de.json')).toBeNull();
+    });
   });
 });
