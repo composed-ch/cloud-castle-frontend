@@ -1,42 +1,14 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { By } from '@angular/platform-browser';
+import { MatTooltip } from '@angular/material/tooltip';
 import { VmCardComponent } from './vm-card.component';
 import { VmService } from '../../core/services/vm.service';
 import { Vm } from '../../core/models/vm.model';
 import { State } from '../../core/models/state.enum';
 
-describe('VmCardComponent.getLabelsTooltip', () => {
-  const component = new VmCardComponent(null as any, null as any);
-
-  const baseVm: Vm = {
-    id: 'vm-1',
-    name: 'sv-01',
-    ip: '10.0.0.1',
-    state: State.Running,
-    labels: { context: 'ict-101', group: 'class-a', owner: 'alice' }
-  };
-
-  it('includes all labels when none are missing', () => {
-    expect(component.getLabelsTooltip(baseVm)).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
-  });
-
-  it('omits only the missing ones when some labels are missing', () => {
-    const vm = { ...baseVm, labels: { owner: 'alice' } as Vm['labels'] };
-
-    expect(() => component.getLabelsTooltip(vm)).not.toThrow();
-    expect(component.getLabelsTooltip(vm)).toBe('Owner: alice');
-  });
-
-  it('returns an empty string, without throwing, when all labels are missing', () => {
-    const vm = { ...baseVm, labels: {} as Vm['labels'] };
-
-    expect(() => component.getLabelsTooltip(vm)).not.toThrow();
-    expect(component.getLabelsTooltip(vm)).toBe('');
-  });
-});
-
-describe('VmCardComponent polling', () => {
+describe('VmCardComponent', () => {
   let fixture: ComponentFixture<VmCardComponent>;
   let vmService: jasmine.SpyObj<VmService>;
 
@@ -72,6 +44,12 @@ describe('VmCardComponent polling', () => {
     button('Start VM').click();
     fixture.detectChanges();
   }
+
+  it('shows the labels as tooltip on the card title', () => {
+    const title = fixture.debugElement.query(By.css('mat-card-title'));
+
+    expect(title.injector.get(MatTooltip).message).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
+  });
 
   it('re-enables the start button once the VM is running', fakeAsync(() => {
     vmService.sync.and.returnValue(of({ state: State.Running }));

@@ -13,6 +13,7 @@ import { VmService } from '../../core/services/vm.service';
 import { Vm } from '../../core/models/vm.model';
 import { State } from '../../core/models/state.enum';
 import { TranslateModule } from '@ngx-translate/core';
+import { labelsTooltip } from './labels-tooltip';
 
 @Component({
   selector: 'app-vm-card',
@@ -33,6 +34,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class VmCardComponent {
   @Input() vm!: Vm;
   pollingAction: 'start' | 'stop' | null = null;
+  readonly labelsTooltip = labelsTooltip;
   constructor(private vmService: VmService, private destroyRef: DestroyRef) { }
 
   start() {
@@ -91,13 +93,5 @@ export class VmCardComponent {
 
   private isFinalState(state: State): boolean {
     return state === State.Running || state === State.Stopped || state === State.Error || state === State.Destroyed;
-  }
-
-  getLabelsTooltip(vm: Vm): string {
-    const lines: string[] = [];
-    if (vm.labels.context) lines.push(`Context: ${vm.labels.context.replace(/-/g, '‑')}`); // non-breaking hyphen (U+2011)
-    if (vm.labels.group) lines.push(`Group: ${vm.labels.group.replace(/-/g, '‑')}`);
-    if (vm.labels.owner) lines.push(`Owner: ${vm.labels.owner.replace(/-/g, '‑')}`);
-    return lines.join('\n');
   }
 }
