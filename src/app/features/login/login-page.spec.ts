@@ -21,7 +21,6 @@ describe('LoginPage', () => {
     }).compileComponents();
 
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    // The component gets its own MatSnackBar instance via MatSnackBarModule, so spy on the class.
     snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
   });
 

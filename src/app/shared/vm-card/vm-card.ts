@@ -2,7 +2,7 @@ import { Component, DestroyRef, ChangeDetectionStrategy, computed, inject, input
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
-import { CommonModule } from '@angular/common';
+import { NgClass, UpperCasePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,9 +19,9 @@ import { labelsTooltip } from './labels-tooltip';
 
 @Component({
   selector: 'app-vm-card',
-  standalone: true,
   imports: [
-    CommonModule,
+    NgClass,
+    UpperCasePipe,
     TranslatePipe,
     MatCardModule,
     MatButtonModule,
@@ -32,7 +32,7 @@ import { labelsTooltip } from './labels-tooltip';
   ],
   templateUrl: './vm-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['./vm-card.css']
+  styleUrl: './vm-card.css'
 })
 export class VmCard {
   private vmApi = inject(VmApi);

@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PasswordResetApi } from '../../core/services/password-reset-api';
 import { minUniqueChars, matchFields } from '../../shared/validators/password-validators';
@@ -18,8 +18,7 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password-va
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule,
-    MatSnackBarModule
+    MatIconModule
   ],
   templateUrl: './password-reset-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

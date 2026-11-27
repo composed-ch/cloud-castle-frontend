@@ -15,7 +15,6 @@ function savedLanguage(): string {
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [
     RouterOutlet,
     MatToolbarModule,

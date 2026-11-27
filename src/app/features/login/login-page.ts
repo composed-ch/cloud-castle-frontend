@@ -5,10 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Auth, LoginResult } from '../../core/services/auth';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dialog';
 
 @Component({
@@ -19,9 +19,7 @@ import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dia
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule,
-    MatSnackBarModule,
-    MatDialogModule
+    MatIconModule
   ],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

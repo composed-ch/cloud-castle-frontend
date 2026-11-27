@@ -9,7 +9,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-dashboard-page',
-  standalone: true,
   imports: [
     TranslatePipe,
     VmCard,
@@ -18,7 +17,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   ],
   templateUrl: './dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['./dashboard-page.css']
+  styleUrl: './dashboard-page.css'
 })
 export class DashboardPage {
   private vmApi = inject(VmApi);
