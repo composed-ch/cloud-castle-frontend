@@ -115,7 +115,10 @@ export class VmCardComponent {
     const key = status === 403 ? 'VM_ACTION_FORBIDDEN'
       : status === 404 ? 'VM_NOT_FOUND'
       : 'VM_ACTION_FAILED';
-    this.snackBar.open(this.translate.instant(key), this.translate.instant('CLOSE'), { duration: 5000 });
+    this.snackBar.open(this.translate.instant(key), this.translate.instant('CLOSE'), {
+      duration: 5000,
+      panelClass: ['error-snackbar']
+    });
   }
 
   private isFinalState(state: State): boolean {
