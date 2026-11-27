@@ -4,11 +4,11 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { PasswordResetPageComponent } from './password-reset-page.component';
-import { PasswordResetService } from '../../core/services/password-reset.service';
+import { PasswordResetPage } from './password-reset-page';
+import { PasswordResetApi } from '../../core/services/password-reset-api';
 
-describe('PasswordResetPageComponent', () => {
-  let passwordReset: MockedObject<Pick<PasswordResetService, 'confirmReset'>>;
+describe('PasswordResetPage', () => {
+  let passwordReset: MockedObject<Pick<PasswordResetApi, 'confirmReset'>>;
   let navigate: Mock;
   let snackOpen: Mock;
 
@@ -16,11 +16,11 @@ describe('PasswordResetPageComponent', () => {
     passwordReset = { confirmReset: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PasswordResetPageComponent],
+      imports: [PasswordResetPage],
       providers: [
         provideTranslateService(),
         provideRouter([]),
-        { provide: PasswordResetService, useValue: passwordReset },
+        { provide: PasswordResetApi, useValue: passwordReset },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ token: 'reset-token' })) } },
       ],
     }).compileComponents();
@@ -30,7 +30,7 @@ describe('PasswordResetPageComponent', () => {
   });
 
   function submitValidForm() {
-    const fixture = TestBed.createComponent(PasswordResetPageComponent);
+    const fixture = TestBed.createComponent(PasswordResetPage);
     fixture.detectChanges();
     fixture.componentInstance.resetForm.setValue({
       email: 'alice@example.com',
@@ -62,7 +62,7 @@ describe('PasswordResetPageComponent', () => {
 
   for (const [label, control] of [['Show password', 'password'], ['Show password confirmation', 'confirm']]) {
     it(`marks "${label}" as pressed only while the field is visible (B8)`, () => {
-      const fixture = TestBed.createComponent(PasswordResetPageComponent);
+      const fixture = TestBed.createComponent(PasswordResetPage);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
       const toggle = el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;

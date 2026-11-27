@@ -1,4 +1,4 @@
-import { Vm } from '../../core/models/vm.model';
+import { Vm } from '../../core/models/vm';
 
 const NON_BREAKING_HYPHEN = '\u2011';
 

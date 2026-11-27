@@ -6,32 +6,32 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
-import { VmCardComponent } from './vm-card.component';
-import { VmService } from '../../core/services/vm.service';
-import { Vm } from '../../core/models/vm.model';
-import { State } from '../../core/models/state.enum';
+import { VmCard } from './vm-card';
+import { VmApi } from '../../core/services/vm-api';
+import { Vm } from '../../core/models/vm';
+import { State } from '../../core/models/state';
 
-describe('VmCardComponent', () => {
-  let fixture: ComponentFixture<VmCardComponent>;
-  let vmService: MockedObject<Pick<VmService, 'start' | 'stop' | 'sync'>>;
+describe('VmCard', () => {
+  let fixture: ComponentFixture<VmCard>;
+  let vmApi: MockedObject<Pick<VmApi, 'start' | 'stop' | 'sync'>>;
   let snackOpen: Mock;
 
   const POLL_INTERVAL_MS = 2000;
   const MAX_POLLS = 120;
 
   beforeEach(async () => {
-    vmService = { start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
-    vmService.start.mockReturnValue(of(undefined));
-    vmService.stop.mockReturnValue(of(undefined));
+    vmApi = { start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
+    vmApi.start.mockReturnValue(of(undefined));
+    vmApi.stop.mockReturnValue(of(undefined));
 
     await TestBed.configureTestingModule({
-      imports: [VmCardComponent],
-      providers: [provideTranslateService(), { provide: VmService, useValue: vmService }],
+      imports: [VmCard],
+      providers: [provideTranslateService(), { provide: VmApi, useValue: vmApi }],
     }).compileComponents();
 
     snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
 
-    fixture = TestBed.createComponent(VmCardComponent);
+    fixture = TestBed.createComponent(VmCard);
     fixture.componentInstance.vm = {
       id: 'vm-1',
       name: 'sv-01',
@@ -78,7 +78,7 @@ describe('VmCardComponent', () => {
   });
 
   it('disables Stop while a start is in progress (B5)', () => {
-    vmService.start.mockReturnValue(new Subject<void>());
+    vmApi.start.mockReturnValue(new Subject<void>());
 
     clickStart();
 
@@ -86,7 +86,7 @@ describe('VmCardComponent', () => {
   });
 
   it('disables Start while a stop is in progress (B5)', () => {
-    vmService.stop.mockReturnValue(new Subject<void>());
+    vmApi.stop.mockReturnValue(new Subject<void>());
     setState(State.Running);
 
     button('Stop VM').click();
@@ -111,7 +111,7 @@ describe('VmCardComponent', () => {
 
   it('ends the start action once the VM is running', () => {
     vi.useFakeTimers();
-    vmService.sync.mockReturnValue(of({ state: State.Running }));
+    vmApi.sync.mockReturnValue(of({ state: State.Running }));
 
     clickStart();
     expect(button('Start VM').disabled).toBe(true);
@@ -126,45 +126,45 @@ describe('VmCardComponent', () => {
 
   it('re-enables the start button when the VM never reaches a final state (B1)', () => {
     vi.useFakeTimers();
-    vmService.sync.mockReturnValue(of({ state: State.Starting }));
+    vmApi.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
     vi.advanceTimersByTime(POLL_INTERVAL_MS * MAX_POLLS);
     fixture.detectChanges();
 
-    expect(vmService.sync).toHaveBeenCalledTimes(MAX_POLLS);
+    expect(vmApi.sync).toHaveBeenCalledTimes(MAX_POLLS);
     expect(button('Start VM').disabled).toBe(false);
 
     vi.advanceTimersByTime(POLL_INTERVAL_MS * 10);
-    expect(vmService.sync).toHaveBeenCalledTimes(MAX_POLLS);
+    expect(vmApi.sync).toHaveBeenCalledTimes(MAX_POLLS);
   });
 
   it('stops polling when the card is destroyed (B2)', () => {
     vi.useFakeTimers();
-    vmService.sync.mockReturnValue(of({ state: State.Starting }));
+    vmApi.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
     vi.advanceTimersByTime(POLL_INTERVAL_MS);
-    expect(vmService.sync).toHaveBeenCalledTimes(1);
+    expect(vmApi.sync).toHaveBeenCalledTimes(1);
 
     fixture.destroy();
     vi.advanceTimersByTime(POLL_INTERVAL_MS * 5);
 
-    expect(vmService.sync).toHaveBeenCalledTimes(1);
+    expect(vmApi.sync).toHaveBeenCalledTimes(1);
   });
 
   it('does not start polling when destroyed while the start request is pending (B2)', () => {
     vi.useFakeTimers();
     const startResponse = new Subject<void>();
-    vmService.start.mockReturnValue(startResponse);
-    vmService.sync.mockReturnValue(of({ state: State.Starting }));
+    vmApi.start.mockReturnValue(startResponse);
+    vmApi.sync.mockReturnValue(of({ state: State.Starting }));
 
     clickStart();
     fixture.destroy();
     startResponse.next();
     vi.advanceTimersByTime(POLL_INTERVAL_MS * 5);
 
-    expect(vmService.sync).not.toHaveBeenCalled();
+    expect(vmApi.sync).not.toHaveBeenCalled();
   });
 
   describe('error messages (B7)', () => {
@@ -172,7 +172,7 @@ describe('VmCardComponent', () => {
 
     for (const [status, key] of [[403, 'VM_ACTION_FORBIDDEN'], [404, 'VM_NOT_FOUND'], [500, 'VM_ACTION_FAILED'], [0, 'VM_ACTION_FAILED']] as const) {
       it(`shows ${key} and re-enables Start when start fails with ${status}`, () => {
-        vmService.start.mockReturnValue(httpError(status));
+        vmApi.start.mockReturnValue(httpError(status));
 
         clickStart();
 
@@ -182,7 +182,7 @@ describe('VmCardComponent', () => {
     }
 
     it('shows no message on 401, which the interceptor handles', () => {
-      vmService.start.mockReturnValue(httpError(401));
+      vmApi.start.mockReturnValue(httpError(401));
 
       clickStart();
 
@@ -190,7 +190,7 @@ describe('VmCardComponent', () => {
     });
 
     it('shows a message when stop fails', () => {
-      vmService.stop.mockReturnValue(httpError(500));
+      vmApi.stop.mockReturnValue(httpError(500));
       setState(State.Running);
 
       button('Stop VM').click();
@@ -199,7 +199,7 @@ describe('VmCardComponent', () => {
     });
 
     it('shows a message when sync fails', () => {
-      vmService.sync.mockReturnValue(httpError(403));
+      vmApi.sync.mockReturnValue(httpError(403));
 
       button('Sync VM').click();
 
@@ -208,7 +208,7 @@ describe('VmCardComponent', () => {
 
     it('shows a message and re-enables Start when polling fails', () => {
       vi.useFakeTimers();
-      vmService.sync.mockReturnValue(httpError(500));
+      vmApi.sync.mockReturnValue(httpError(500));
 
       clickStart();
       vi.advanceTimersByTime(POLL_INTERVAL_MS);

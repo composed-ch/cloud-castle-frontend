@@ -3,14 +3,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { AppComponent } from './app.component';
+import { App } from './app';
 
-describe('AppComponent', () => {
+describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
 
     await TestBed.configureTestingModule({
-      imports: [AppComponent],
+      imports: [App],
       providers: [
         provideTranslateService(),
         provideRouter([]),
@@ -23,7 +23,7 @@ describe('AppComponent', () => {
   afterEach(() => localStorage.clear());
 
   function render() {
-    const fixture = TestBed.createComponent(AppComponent);
+    const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }

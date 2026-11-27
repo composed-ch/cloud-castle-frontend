@@ -7,8 +7,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { PasswordResetService } from '../../core/services/password-reset.service';
-import { minUniqueChars, matchFields } from '../../shared/validators/password.validators';
+import { PasswordResetApi } from '../../core/services/password-reset-api';
+import { minUniqueChars, matchFields } from '../../shared/validators/password-validators';
 
 @Component({
   selector: 'app-password-reset-page',
@@ -21,11 +21,11 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password.va
     MatIconModule,
     MatSnackBarModule
   ],
-  templateUrl: './password-reset-page.component.html',
+  templateUrl: './password-reset-page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './password-reset-page.component.css'
+  styleUrl: './password-reset-page.css'
 })
-export class PasswordResetPageComponent {
+export class PasswordResetPage {
   resetForm: FormGroup;
   showPassword = false;
   showConfirm = false;
@@ -35,7 +35,7 @@ export class PasswordResetPageComponent {
     private fb: FormBuilder,
     private router: Router,
     private snackBar: MatSnackBar,
-    private passwordReset: PasswordResetService,
+    private passwordReset: PasswordResetApi,
     private translate: TranslateService,
     private route: ActivatedRoute) {
     this.resetForm = this.fb.group({

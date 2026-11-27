@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { VmService } from './vm.service';
-import { State } from '../models/state.enum';
+import { VmApi } from './vm-api';
+import { State } from '../models/state';
 import { environment } from '../../../environments/environment';
 
-describe('VmService.sync', () => {
+describe('VmApi.sync', () => {
   const stateUrl = `${environment.backendUrl}/instance/vm-1/state`;
-  let service: VmService;
+  let service: VmApi;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    service = TestBed.inject(VmService);
+    service = TestBed.inject(VmApi);
     httpMock = TestBed.inject(HttpTestingController);
   });
 

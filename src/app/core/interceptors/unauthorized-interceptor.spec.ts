@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { unauthorizedInterceptor } from './unauthorized.interceptor';
+import { unauthorizedInterceptor } from './unauthorized-interceptor';
 
 describe('unauthorizedInterceptor', () => {
   let http: HttpClient;

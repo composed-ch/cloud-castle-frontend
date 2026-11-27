@@ -9,9 +9,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { VmService } from '../../core/services/vm.service';
-import { Vm } from '../../core/models/vm.model';
-import { State } from '../../core/models/state.enum';
+import { VmApi } from '../../core/services/vm-api';
+import { Vm } from '../../core/models/vm';
+import { State } from '../../core/models/state';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -30,16 +30,16 @@ import { labelsTooltip } from './labels-tooltip';
     MatTooltipModule,
     MatProgressSpinnerModule
   ],
-  templateUrl: './vm-card.component.html',
+  templateUrl: './vm-card.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./vm-card.component.css']
+  styleUrls: ['./vm-card.css']
 })
-export class VmCardComponent {
+export class VmCard {
   @Input() vm!: Vm;
   pollingAction: 'start' | 'stop' | null = null;
   readonly labelsTooltip = labelsTooltip;
   constructor(
-    private vmService: VmService,
+    private vmApi: VmApi,
     private destroyRef: DestroyRef,
     private snackBar: MatSnackBar,
     private translate: TranslateService
@@ -55,7 +55,7 @@ export class VmCardComponent {
 
   start() {
     this.pollingAction = 'start';
-    this.vmService.start(this.vm.id).pipe(
+    this.vmApi.start(this.vm.id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
@@ -70,7 +70,7 @@ export class VmCardComponent {
 
   stop() {
     this.pollingAction = 'stop';
-    this.vmService.stop(this.vm.id).pipe(
+    this.vmApi.stop(this.vm.id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
@@ -84,7 +84,7 @@ export class VmCardComponent {
   }
 
   sync() {
-    this.vmService.sync(this.vm.id).pipe(
+    this.vmApi.sync(this.vm.id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (response) => {
@@ -98,7 +98,7 @@ export class VmCardComponent {
   private pollVmState() {
     interval(2000).pipe(
       take(120),
-      switchMap(() => this.vmService.sync(this.vm.id)),
+      switchMap(() => this.vmApi.sync(this.vm.id)),
       takeWhile(response => !this.isFinalState(response.state), true),
       finalize(() => this.pollingAction = null),
       takeUntilDestroyed(this.destroyRef)

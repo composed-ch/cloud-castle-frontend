@@ -1,5 +1,5 @@
-import { Vm } from '../models/vm.model';
-import { State } from '../models/state.enum';
+import { Vm } from '../models/vm';
+import { State } from '../models/state';
 
 function isState(value: any): value is State {
     return Object.values(State).includes(value);

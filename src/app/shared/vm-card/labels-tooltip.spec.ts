@@ -1,5 +1,5 @@
 import { labelsTooltip } from './labels-tooltip';
-import { Vm } from '../../core/models/vm.model';
+import { Vm } from '../../core/models/vm';
 
 describe('labelsTooltip', () => {
   const allLabels: Vm['labels'] = { context: 'ict-101', group: 'class-a', owner: 'alice' };

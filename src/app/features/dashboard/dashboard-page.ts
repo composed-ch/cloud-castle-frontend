@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { VmService } from '../../core/services/vm.service';
-import { VmCardComponent } from '../../shared/vm-card/vm-card.component';
-import { Vm } from '../../core/models/vm.model';
+import { VmApi } from '../../core/services/vm-api';
+import { VmCard } from '../../shared/vm-card/vm-card';
+import { Vm } from '../../core/models/vm';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,20 +13,20 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   standalone: true,
   imports: [
     TranslatePipe,
-    VmCardComponent,
+    VmCard,
     MatSlideToggleModule,
     MatButtonModule,
     MatProgressSpinnerModule
   ],
-  templateUrl: './dashboard-page.component.html',
+  templateUrl: './dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./dashboard-page.component.css']
+  styleUrls: ['./dashboard-page.css']
 })
-export class DashboardPageComponent implements OnInit {
+export class DashboardPage implements OnInit {
   vms: Vm[] = [];
   status: 'loading' | 'loaded' | 'error' = 'loading';
 
-  constructor(private vmService: VmService) { }
+  constructor(private vmApi: VmApi) { }
 
   ngOnInit() {
     this.load();
@@ -34,7 +34,7 @@ export class DashboardPageComponent implements OnInit {
 
   load() {
     this.status = 'loading';
-    this.vmService.getVms().subscribe({
+    this.vmApi.getVms().subscribe({
       next: data => {
         this.vms = data;
         this.status = 'loaded';

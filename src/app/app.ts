@@ -4,7 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
-import { AuthService } from './core/services/auth.service';
+import { Auth } from './core/services/auth';
 import { TranslateService } from '@ngx-translate/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
@@ -19,17 +19,17 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
     MatDividerModule,
     MatButtonToggleModule
   ],
-  templateUrl: './app.component.html',
+  templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './app.component.css'
+  styleUrl: './app.css'
 })
-export class AppComponent {
+export class App {
   title = 'Composed Cloud Castle';
   currentYear = new Date().getFullYear();
   currentLang: string;
 
   constructor(
-    public auth: AuthService,
+    public auth: Auth,
     private router: Router,
     private translate: TranslateService
   ) {

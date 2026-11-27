@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 export type LoginResult = 'success' | 'invalid-credentials' | 'error';
 
 @Injectable({ providedIn: 'root' })
-export class AuthService {
+export class Auth {
 
   private readonly url = `${environment.backendUrl}/login`;
 

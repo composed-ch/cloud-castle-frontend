@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { Observable, map, catchError, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
-export class PasswordResetService {
+export class PasswordResetApi {
   private http = inject(HttpClient);
   private readonly base = `${environment.backendUrl}`;
 

@@ -1,5 +1,5 @@
-import { mapVm } from './vm.mapper';
-import { State } from '../models/state.enum';
+import { mapVm } from './vm-mapper';
+import { State } from '../models/state';
 
 describe('mapVm', () => {
   const raw = {

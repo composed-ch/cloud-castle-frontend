@@ -4,11 +4,11 @@ import { provideRouter, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { LoginPageComponent } from './login-page.component';
-import { AuthService, LoginResult } from '../../core/services/auth.service';
+import { LoginPage } from './login-page';
+import { Auth, LoginResult } from '../../core/services/auth';
 
-describe('LoginPageComponent', () => {
-  let auth: MockedObject<Pick<AuthService, 'login'>>;
+describe('LoginPage', () => {
+  let auth: MockedObject<Pick<Auth, 'login'>>;
   let navigate: Mock;
   let snackOpen: Mock;
 
@@ -16,8 +16,8 @@ describe('LoginPageComponent', () => {
     auth = { login: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [LoginPageComponent],
-      providers: [provideTranslateService(), provideRouter([]), { provide: AuthService, useValue: auth }],
+      imports: [LoginPage],
+      providers: [provideTranslateService(), provideRouter([]), { provide: Auth, useValue: auth }],
     }).compileComponents();
 
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -27,7 +27,7 @@ describe('LoginPageComponent', () => {
 
   function submit(result: LoginResult) {
     auth.login.mockReturnValue(of(result));
-    const fixture = TestBed.createComponent(LoginPageComponent);
+    const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     fixture.componentInstance.loginForm.setValue({ username: 'alice', password: 'secret' });
     fixture.detectChanges();
@@ -56,7 +56,7 @@ describe('LoginPageComponent', () => {
   });
 
   it('marks the show-password button as pressed only while the password is visible (B8)', () => {
-    const fixture = TestBed.createComponent(LoginPageComponent);
+    const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="Show password"]')!;

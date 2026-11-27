@@ -2,7 +2,7 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { AuthService } from '../services/auth.service';
+import { Auth } from '../services/auth';
 
 /**
  * Interceptor function to handle 401 Unauthorized responses globally.
@@ -12,7 +12,7 @@ import { AuthService } from '../services/auth.service';
  */
 export const unauthorizedInterceptor: HttpInterceptorFn = (req, next) => {
     const router = inject(Router);
-    const auth = inject(AuthService);
+    const auth = inject(Auth);
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
             if (error.status === 401 && !req.url.endsWith('/login')) {

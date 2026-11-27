@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AuthService, LoginResult } from './auth.service';
-import { jwtInterceptor } from '../interceptors/jwt.interceptor';
-import { unauthorizedInterceptor } from '../interceptors/unauthorized.interceptor';
+import { Auth, LoginResult } from './auth';
+import { jwtInterceptor } from '../interceptors/jwt-interceptor';
+import { unauthorizedInterceptor } from '../interceptors/unauthorized-interceptor';
 import { environment } from '../../../environments/environment';
 
-describe('AuthService.login', () => {
+describe('Auth.login', () => {
   const loginUrl = `${environment.backendUrl}/login`;
-  let auth: AuthService;
+  let auth: Auth;
   let httpMock: HttpTestingController;
   let navigate: Mock;
 
@@ -23,7 +23,7 @@ describe('AuthService.login', () => {
         provideHttpClientTesting(),
       ],
     });
-    auth = TestBed.inject(AuthService);
+    auth = TestBed.inject(Auth);
     httpMock = TestBed.inject(HttpTestingController);
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     vi.spyOn(console, 'error').mockImplementation(() => {});

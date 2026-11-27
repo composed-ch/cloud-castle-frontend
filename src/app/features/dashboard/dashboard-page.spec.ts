@@ -2,14 +2,14 @@ import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
-import { DashboardPageComponent } from './dashboard-page.component';
-import { VmService } from '../../core/services/vm.service';
-import { Vm } from '../../core/models/vm.model';
-import { State } from '../../core/models/state.enum';
+import { DashboardPage } from './dashboard-page';
+import { VmApi } from '../../core/services/vm-api';
+import { Vm } from '../../core/models/vm';
+import { State } from '../../core/models/state';
 
-describe('DashboardPageComponent', () => {
-  let fixture: ComponentFixture<DashboardPageComponent>;
-  let vmService: MockedObject<Pick<VmService, 'getVms' | 'start' | 'stop' | 'sync'>>;
+describe('DashboardPage', () => {
+  let fixture: ComponentFixture<DashboardPage>;
+  let vmApi: MockedObject<Pick<VmApi, 'getVms' | 'start' | 'stop' | 'sync'>>;
 
   const vm = (id: string): Vm => ({
     id,
@@ -20,16 +20,16 @@ describe('DashboardPageComponent', () => {
   });
 
   beforeEach(async () => {
-    vmService = { getVms: vi.fn(), start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
+    vmApi = { getVms: vi.fn(), start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [DashboardPageComponent],
-      providers: [provideTranslateService(), { provide: VmService, useValue: vmService }],
+      imports: [DashboardPage],
+      providers: [provideTranslateService(), { provide: VmApi, useValue: vmApi }],
     }).compileComponents();
   });
 
   function render() {
-    fixture = TestBed.createComponent(DashboardPageComponent);
+    fixture = TestBed.createComponent(DashboardPage);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -39,7 +39,7 @@ describe('DashboardPageComponent', () => {
   }
 
   it('shows one card per VM', () => {
-    vmService.getVms.mockReturnValue(of([vm('1'), vm('2')]));
+    vmApi.getVms.mockReturnValue(of([vm('1'), vm('2')]));
 
     const el = render();
 
@@ -48,7 +48,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('shows a loading indicator while the VMs are loading (B7)', () => {
-    vmService.getVms.mockReturnValue(new Subject<Vm[]>());
+    vmApi.getVms.mockReturnValue(new Subject<Vm[]>());
 
     const el = render();
 
@@ -57,7 +57,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('says so when the user has no VMs (B7)', () => {
-    vmService.getVms.mockReturnValue(of([]));
+    vmApi.getVms.mockReturnValue(of([]));
 
     const el = render();
 
@@ -66,7 +66,7 @@ describe('DashboardPageComponent', () => {
   });
 
   it('shows an error message when loading fails (B7)', () => {
-    vmService.getVms.mockReturnValue(throwError(() => new Error('500')));
+    vmApi.getVms.mockReturnValue(throwError(() => new Error('500')));
 
     const el = render();
 
@@ -76,10 +76,10 @@ describe('DashboardPageComponent', () => {
   });
 
   it('loads again when the user retries after an error (B7)', () => {
-    vmService.getVms.mockReturnValue(throwError(() => new Error('500')));
+    vmApi.getVms.mockReturnValue(throwError(() => new Error('500')));
     const el = render();
 
-    vmService.getVms.mockReturnValue(of([vm('1')]));
+    vmApi.getVms.mockReturnValue(of([vm('1')]));
     el.querySelector<HTMLButtonElement>('button.retry')!.click();
     fixture.detectChanges();
 

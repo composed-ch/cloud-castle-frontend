@@ -1,4 +1,4 @@
-import { State } from './state.enum';
+import { State } from './state';
 
 export interface Vm {
   id: string;
