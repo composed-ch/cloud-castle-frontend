@@ -26,7 +26,7 @@ describe('Auth.login', () => {
     auth = TestBed.inject(Auth);
     httpMock = TestBed.inject(HttpTestingController);
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockReturnValue(undefined);
   });
 
   afterEach(() => {
