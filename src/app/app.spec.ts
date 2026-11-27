@@ -22,7 +22,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
 
   function render() {
     const fixture = TestBed.createComponent(App);
@@ -127,6 +130,21 @@ describe('App', () => {
       render();
 
       expect(TestBed.inject(TranslateService).getFallbackLang()).toBe('en');
+    });
+
+    it('sets the page language to the saved language at startup', () => {
+      localStorage.setItem('appLanguage', 'de');
+      render();
+
+      expect(document.documentElement.lang).toBe('de');
+    });
+
+    it('updates the page language when the user switches', () => {
+      const { fixture } = render();
+
+      fixture.componentInstance.switchLanguage('de');
+
+      expect(document.documentElement.lang).toBe('de');
     });
 
     it('ignores an unsupported saved language', () => {

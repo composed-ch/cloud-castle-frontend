@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DOCUMENT, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,6 +25,7 @@ export class App {
   auth = inject(Auth);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private document = inject(DOCUMENT);
 
   readonly version = version;
   currentYear = new Date().getFullYear();
@@ -32,7 +33,7 @@ export class App {
 
   constructor() {
     this.translate.setFallbackLang('en');
-    this.translate.use(this.currentLang());
+    this.useLanguage(this.currentLang());
   }
 
   logout() {
@@ -42,7 +43,12 @@ export class App {
 
   switchLanguage(lang: string) {
     this.currentLang.set(lang);
-    this.translate.use(lang);
+    this.useLanguage(lang);
     localStorage.setItem('appLanguage', lang);
+  }
+
+  private useLanguage(lang: string) {
+    this.translate.use(lang);
+    this.document.documentElement.lang = lang;
   }
 }
