@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable, map, catchError, of } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+
+export type LoginResult = 'success' | 'invalid-credentials' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -10,17 +12,17 @@ export class AuthService {
 
   constructor(private http: HttpClient) { }
 
-  login(username: string, password: string): Observable<boolean> {
+  login(username: string, password: string): Observable<LoginResult> {
     username = username.toLowerCase();
     return this.http.post<{ token: string }>(this.url, { username, password }).pipe(
-      map((response: { token: string; }) => {
+      map((response: { token: string; }): LoginResult => {
         localStorage.setItem('username', username);
         localStorage.setItem('jwt', response.token);
-        return true;
+        return 'success';
       }),
-      catchError((error: any) => {
-        return of(false);
-      })
+      catchError((error: HttpErrorResponse) =>
+        of<LoginResult>(error.status === 401 ? 'invalid-credentials' : 'error')
+      )
     );
   }
 

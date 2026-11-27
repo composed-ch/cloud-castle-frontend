@@ -49,6 +49,15 @@ describe('unauthorizedInterceptor', () => {
     expect(error).toBeDefined();
   });
 
+  it('passes a 401 from the login request through unchanged (B7)', () => {
+    let error: unknown;
+    http.post('/login', {}).subscribe({ error: e => error = e });
+    httpMock.expectOne('/login').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect((error as { status: number }).status).toBe(401);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('keeps the session and passes other errors through', () => {
     const error = respondWith(500);
 

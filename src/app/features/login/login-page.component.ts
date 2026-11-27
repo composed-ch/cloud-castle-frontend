@@ -7,8 +7,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { AuthService } from '../../core/services/auth.service'
-import { TranslateModule } from '@ngx-translate/core';
+import { AuthService, LoginResult } from '../../core/services/auth.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ResetPasswordDialogComponent } from '../password-reset-dialog/password-reset-dialog.component';
 
@@ -36,7 +36,8 @@ export class LoginPageComponent {
     private router: Router,
     private auth: AuthService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog) {
+    private dialog: MatDialog,
+    private translate: TranslateService) {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
       password: ['', Validators.required]
@@ -54,15 +55,16 @@ export class LoginPageComponent {
   onSubmit(): void {
     if (this.loginForm.valid) {
       const { username, password } = this.loginForm.value;
-      this.auth.login(username, password).subscribe((success: any) => {
-        if (success) {
+      this.auth.login(username, password).subscribe((result: LoginResult) => {
+        if (result === 'success') {
           this.router.navigate(['/']);
-        } else {
-          this.snackBar.open('Login failed. Please check your username and password.', 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar']
-          });
+          return;
         }
+        const message = result === 'invalid-credentials' ? 'LOGIN_FAILED' : 'LOGIN_ERROR';
+        this.snackBar.open(this.translate.instant(message), this.translate.instant('CLOSE'), {
+          duration: 3000,
+          panelClass: ['error-snackbar']
+        });
       });
     }
   }

@@ -1,5 +1,7 @@
 {
     "LOGIN": "Anmelden",
+    "LOGIN_FAILED": "Anmeldung fehlgeschlagen. Bitte Benutzername und Passwort prüfen.",
+    "LOGIN_ERROR": "Anmelden ist momentan nicht möglich. Bitte später erneut versuchen.",
     "USERNAME": "Benutzername",
     "EMAIL": "Email",
     "PASSWORD": "Passwort",

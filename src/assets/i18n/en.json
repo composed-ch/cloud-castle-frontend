@@ -1,5 +1,7 @@
 {
     "LOGIN": "Login",
+    "LOGIN_FAILED": "Login failed. Please check your username and password.",
+    "LOGIN_ERROR": "Login is currently not possible. Please try again later.",
     "USERNAME": "Username",
     "EMAIL": "Email",
     "PASSWORD": "Password",
