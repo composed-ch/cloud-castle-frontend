@@ -14,6 +14,7 @@
     "SEND_RESET_LINK": "Link senden",
     "EMAIL_SENT": "Email wurde gesendet",
     "PASSWORD_RESET_FAILED": "Passwort konnte nicht zurückgesetzt werden",
+    "PASSWORD_CHANGED": "Passwort geändert. Du kannst dich jetzt anmelden.",
     "BACK_TO_LOGIN": "Zurück zum Login",
     "REQUIRED": "Feld darf nicht leer sein.",
     "MUST_CONTAIN_8_UNIQUE_CHARACTERS": "Muss mindestens 8 verschiedene Zeichen enthalten.",

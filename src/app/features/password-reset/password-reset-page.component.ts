@@ -67,7 +67,10 @@ export class PasswordResetPageComponent {
     const { email, password } = this.resetForm.value;
     this.passwordReset.confirmReset(email, this.token, password).subscribe((success: any) => {
       if (success) {
-        this.router.navigate(['/']);
+        this.router.navigate(['/login']);
+        this.snackBar.open(this.translate.instant('PASSWORD_CHANGED'), 'OK', {
+          duration: 3000
+        });
       } else {
         this.snackBar.open(this.translate.instant('PASSWORD_RESET_FAILED'), 'OK', {
           duration: 3000,

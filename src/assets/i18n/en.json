@@ -14,6 +14,7 @@
     "SEND_RESET_LINK": "Send reset link",
     "EMAIL_SENT": "Email was sent",
     "PASSWORD_RESET_FAILED": "Password reset failed",
+    "PASSWORD_CHANGED": "Password changed. You can now log in.",
     "BACK_TO_LOGIN": "Back to login",
     "REQUIRED": "This field is required.",
     "MUST_CONTAIN_8_UNIQUE_CHARACTERS": "Use at least 8 different characters",
