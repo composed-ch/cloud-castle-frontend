@@ -36,7 +36,7 @@
       @if (pollingAction() !== 'start') {
         <mat-icon>play_arrow</mat-icon>
       } @else {
-        <mat-progress-spinner diameter="24" mode="indeterminate" color="primary" [strokeWidth]="3">
+        <mat-progress-spinner diameter="24" mode="indeterminate" [strokeWidth]="3">
         </mat-progress-spinner>
       }
     </button>
@@ -51,7 +51,7 @@
       @if (pollingAction() !== 'stop') {
         <mat-icon>stop</mat-icon>
       } @else {
-        <mat-progress-spinner diameter="24" mode="indeterminate" color="primary" [strokeWidth]="3">
+        <mat-progress-spinner diameter="24" mode="indeterminate" [strokeWidth]="3">
         </mat-progress-spinner>
       }
     </button>

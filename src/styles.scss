@@ -1,4 +1,23 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  --app-success-container: #{map.get(mat.$green-palette, secondary, 90)};
+  --app-on-success-container: #{map.get(mat.$green-palette, secondary, 30)};
+}
 
 html,
 body {
