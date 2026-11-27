@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService, LoginResult } from './auth.service';
@@ -18,7 +18,7 @@ describe('AuthService.login', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideHttpClient(withXhr(), withInterceptors([jwtInterceptor, unauthorizedInterceptor])),
+        provideHttpClient(withInterceptors([jwtInterceptor, unauthorizedInterceptor])),
         provideHttpClientTesting(),
       ],
     });
