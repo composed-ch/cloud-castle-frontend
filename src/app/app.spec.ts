@@ -104,6 +104,28 @@ describe('App', () => {
       expect(render().fixture.componentInstance.currentLang()).toBe('de');
     });
 
+    it('translates into the saved language from the start', () => {
+      localStorage.setItem('appLanguage', 'de');
+      render();
+
+      expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('de');
+    });
+
+    it('keeps en as the fallback for missing translations', () => {
+      localStorage.setItem('appLanguage', 'de');
+      render();
+
+      expect(TestBed.inject(TranslateService).getFallbackLang()).toBe('en');
+    });
+
+    it('ignores an unsupported saved language', () => {
+      localStorage.setItem('appLanguage', 'fr');
+      const { fixture } = render();
+
+      expect(fixture.componentInstance.currentLang()).toBe('en');
+      expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('en');
+    });
+
     it('should switch and persist the language', () => {
       const { fixture } = render();
       const translate = TestBed.inject(TranslateService);

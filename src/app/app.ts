@@ -8,6 +8,13 @@ import { Auth } from './core/services/auth';
 import { TranslateService } from '@ngx-translate/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
+const SUPPORTED_LANGUAGES = ['en', 'de'];
+
+function savedLanguage(): string {
+  const saved = localStorage.getItem('appLanguage');
+  return saved && SUPPORTED_LANGUAGES.includes(saved) ? saved : 'en';
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -30,10 +37,11 @@ export class App {
 
   title = 'Composed Cloud Castle';
   currentYear = new Date().getFullYear();
-  readonly currentLang = signal(localStorage.getItem('appLanguage') || 'en');
+  readonly currentLang = signal(savedLanguage());
 
   constructor() {
-    this.translate.setFallbackLang(this.currentLang());
+    this.translate.setFallbackLang('en');
+    this.translate.use(this.currentLang());
   }
 
   logout() {
