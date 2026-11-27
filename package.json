@@ -27,6 +27,8 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/platform-browser-dynamic": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@fontsource/material-icons": "^5.3.0",
+    "@fontsource/roboto": "^5.3.0",
     "@ngx-translate/core": "^18.1.0",
     "@ngx-translate/http-loader": "^18.1.0",
     "rxjs": "~7.8.0",
