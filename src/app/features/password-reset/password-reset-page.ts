@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,7 +22,7 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password-va
     MatSnackBarModule
   ],
   templateUrl: './password-reset-page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './password-reset-page.css'
 })
 export class PasswordResetPage {
@@ -34,8 +34,8 @@ export class PasswordResetPage {
   private route = inject(ActivatedRoute);
 
   resetForm: FormGroup;
-  showPassword = false;
-  showConfirm = false;
+  readonly showPassword = signal(false);
+  readonly showConfirm = signal(false);
   token?: string;
 
   constructor() {
@@ -54,11 +54,11 @@ export class PasswordResetPage {
   }
 
   togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update(visible => !visible);
   }
 
   toggleConfirmVisibility() {
-    this.showConfirm = !this.showConfirm;
+    this.showConfirm.update(visible => !visible);
   }
 
   onSubmit(): void {

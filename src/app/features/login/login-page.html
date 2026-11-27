@@ -8,10 +8,10 @@
 
   <mat-form-field appearance="fill">
     <mat-label>{{ 'PASSWORD' | translate }}</mat-label>
-    <input matInput required [type]="showPassword ? 'text' : 'password'" formControlName="password">
+    <input matInput required [type]="showPassword() ? 'text' : 'password'" formControlName="password">
     <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
-      aria-label="Show password" [attr.aria-pressed]="showPassword">
-      <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      aria-label="Show password" [attr.aria-pressed]="showPassword()">
+      <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
   </mat-form-field>
 

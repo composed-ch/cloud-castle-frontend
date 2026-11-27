@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,7 +24,7 @@ import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dia
     MatDialogModule
   ],
   templateUrl: './login-page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './login-page.css'
 })
 export class LoginPage {
@@ -36,7 +36,7 @@ export class LoginPage {
   private translate = inject(TranslateService);
 
   loginForm: FormGroup;
-  showPassword = false;
+  readonly showPassword = signal(false);
   constructor() {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
@@ -45,7 +45,7 @@ export class LoginPage {
   }
 
   togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update(visible => !visible);
   }
 
   openResetDialog() {

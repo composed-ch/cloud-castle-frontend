@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,7 +14,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
   standalone: true,
   imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSnackBarModule, TranslatePipe],
   templateUrl: './password-reset-dialog.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./password-reset-dialog.css']
 })
 export class PasswordResetDialog {
@@ -24,7 +24,7 @@ export class PasswordResetDialog {
   private passwordReset = inject(PasswordResetApi);
   private translate = inject(TranslateService);
 
-  loading = false;
+  readonly loading = signal(false);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -32,7 +32,7 @@ export class PasswordResetDialog {
 
   async send() {
     if (this.form.invalid) return;
-    this.loading = true;
+    this.loading.set(true);
     try {
       await firstValueFrom(this.passwordReset.requestReset(this.form.value.email!));
       // TODO: Generic message (same for success/failure)?
@@ -43,7 +43,7 @@ export class PasswordResetDialog {
       this.snack.open(this.translate.instant('EMAIL_SENT'), 'OK', { duration: 5000 });
       this.dialogRef.close();
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 }
