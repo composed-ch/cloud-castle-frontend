@@ -56,6 +56,20 @@ describe('DashboardPage', () => {
     expect(el.textContent).not.toContain('NO_VMS');
   });
 
+  it('shows the cards once VMs that took a while to load arrive', async () => {
+    const response = new Subject<Vm[]>();
+    vmApi.getVms.mockReturnValue(response);
+    const el = render();
+
+    response.next([vm('1'), vm('2')]);
+    response.complete();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(cards(el).length).toBe(2);
+    expect(el.querySelector('mat-progress-spinner')).toBeNull();
+  });
+
   it('says so when the user has no VMs (B7)', () => {
     vmApi.getVms.mockReturnValue(of([]));
 

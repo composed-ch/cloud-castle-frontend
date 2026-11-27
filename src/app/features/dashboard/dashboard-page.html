@@ -1,27 +1,21 @@
 <h2>{{ 'DASHBOARD_TITLE' | translate }}</h2>
 
-@if (status === 'loading') {
+@if (vms.isLoading()) {
   <div class="dashboard-status">
     <mat-progress-spinner mode="indeterminate" diameter="48"></mat-progress-spinner>
   </div>
-}
-
-@if (status === 'error') {
+} @else if (vms.error()) {
   <div class="dashboard-status" role="alert">
     <p>{{ 'DASHBOARD_LOAD_ERROR' | translate }}</p>
-    <button mat-stroked-button class="retry" type="button" (click)="load()">{{ 'RETRY' | translate }}</button>
+    <button mat-stroked-button class="retry" type="button" (click)="vms.reload()">{{ 'RETRY' | translate }}</button>
   </div>
-}
-
-@if (status === 'loaded' && vms.length === 0) {
+} @else if (vms.value().length === 0) {
   <div class="dashboard-status">
     <p>{{ 'NO_VMS' | translate }}</p>
   </div>
-}
-
-@if (status === 'loaded') {
+} @else {
   <div class="dashboard-container">
-    @for (vm of vms; track vm.id) {
+    @for (vm of vms.value(); track vm.id) {
       <app-vm-card [vm]="vm"></app-vm-card>
     }
   </div>
