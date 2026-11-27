@@ -1,13 +1,19 @@
+@let labelNames =
+  {
+    context: 'LABEL_CONTEXT' | translate,
+    group: 'LABEL_GROUP' | translate,
+    owner: 'LABEL_OWNER' | translate,
+  };
 <mat-card class="vm-card">
   <mat-card-header>
     <mat-card-title
-      matTooltip="{{ labelsTooltip(vm().labels) }}"
+      matTooltip="{{ labelsTooltip(vm().labels, labelNames) }}"
       matTooltipClass="multiline-tooltip"
     >
       {{ vm().name }}
     </mat-card-title>
     <mat-card-subtitle>{{
-      vm().ip ? 'IP: ' + vm().ip : ('NO_PUBLIC_IP' | translate)
+      vm().ip ? ('IP_ADDRESS' | translate: { ip: vm().ip }) : ('NO_PUBLIC_IP' | translate)
     }}</mat-card-subtitle>
   </mat-card-header>
 
@@ -23,7 +29,7 @@
     <button
       mat-icon-button
       matTooltip="{{ 'START' | translate }}"
-      aria-label="Start VM"
+      [attr.aria-label]="'START' | translate"
       (click)="start()"
       [disabled]="!canStart()"
     >
@@ -38,7 +44,7 @@
     <button
       mat-icon-button
       matTooltip="{{ 'STOP' | translate }}"
-      aria-label="Stop VM"
+      [attr.aria-label]="'STOP' | translate"
       (click)="stop()"
       [disabled]="!canStop()"
     >
@@ -53,7 +59,7 @@
     <button
       mat-icon-button
       matTooltip="{{ 'SYNC' | translate }}"
-      aria-label="Sync VM"
+      [attr.aria-label]="'SYNC' | translate"
       (click)="sync()"
     >
       <mat-icon>sync</mat-icon>

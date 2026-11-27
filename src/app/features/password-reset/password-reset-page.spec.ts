@@ -53,7 +53,7 @@ describe('PasswordResetPage', () => {
       'abcdefgh1',
     );
     expect(navigate).toHaveBeenCalledWith(['/login']);
-    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'OK', expect.anything());
+    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'CLOSE', expect.anything());
   });
 
   it('stays on the page and shows an error when the reset fails', async () => {
@@ -62,7 +62,7 @@ describe('PasswordResetPage', () => {
     await submitValidForm();
 
     expect(navigate).not.toHaveBeenCalled();
-    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', expect.anything());
+    expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'CLOSE', expect.anything());
   });
 
   it('tells the user how many different characters the password needs', () => {
@@ -85,8 +85,8 @@ describe('PasswordResetPage', () => {
   });
 
   for (const [label, control] of [
-    ['Show password', 'password'],
-    ['Show password confirmation', 'confirm'],
+    ['SHOW_PASSWORD', 'password'],
+    ['SHOW_PASSWORD_CONFIRMATION', 'confirm'],
   ]) {
     it(`marks "${label}" as pressed only while the field is visible (B8)`, () => {
       const fixture = TestBed.createComponent(PasswordResetPage);

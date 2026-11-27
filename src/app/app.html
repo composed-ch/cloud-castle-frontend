@@ -3,11 +3,11 @@
   <span class="spacer"></span>
   @if (auth.username()) {
     <span class="username"
-      >Logged in as <em>{{ auth.username() }}</em></span
+      >{{ 'LOGGED_IN_AS' | translate }} <em>{{ auth.username() }}</em></span
     >
   }
   @if (auth.isLoggedIn()) {
-    <button mat-button (click)="logout()">Logout</button>
+    <button mat-button (click)="logout()">{{ 'LOGOUT' | translate }}</button>
   }
   <mat-button-toggle-group
     [value]="currentLang()"

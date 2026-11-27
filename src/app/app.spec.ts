@@ -54,7 +54,7 @@ describe('App', () => {
     it('should show neither username nor logout button', () => {
       const { el } = render();
       expect(el.querySelector('.username')).toBeNull();
-      expect(findButton(el, 'Logout')).toBeUndefined();
+      expect(findButton(el, 'LOGOUT')).toBeUndefined();
     });
 
     it('shows the username once the user logs in', () => {
@@ -67,7 +67,7 @@ describe('App', () => {
       fixture.detectChanges();
 
       expect(el.querySelector('.username')?.textContent).toContain('alice');
-      expect(findButton(el, 'Logout')).toBeDefined();
+      expect(findButton(el, 'LOGOUT')).toBeDefined();
     });
   });
 
@@ -80,14 +80,14 @@ describe('App', () => {
     it('should show the username and a logout button', () => {
       const { el } = render();
       expect(el.querySelector('.username')?.textContent).toContain('alice');
-      expect(findButton(el, 'Logout')).toBeDefined();
+      expect(findButton(el, 'LOGOUT')).toBeDefined();
     });
 
     it('should clear the session and navigate to /login on logout', () => {
       const { el } = render();
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-      findButton(el, 'Logout')!.click();
+      findButton(el, 'LOGOUT')!.click();
 
       expect(localStorage.getItem('jwt')).toBeNull();
       expect(localStorage.getItem('username')).toBeNull();
@@ -101,7 +101,7 @@ describe('App', () => {
       fixture.detectChanges();
 
       expect(el.querySelector('.username')).toBeNull();
-      expect(findButton(el, 'Logout')).toBeUndefined();
+      expect(findButton(el, 'LOGOUT')).toBeUndefined();
     });
   });
 

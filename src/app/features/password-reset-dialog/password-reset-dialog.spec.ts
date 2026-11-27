@@ -62,7 +62,7 @@ describe('PasswordResetDialog', () => {
 
     submit('alice@example.com');
 
-    expect(snackOpen).toHaveBeenCalledWith('EMAIL_SENT', 'OK', expect.anything());
+    expect(snackOpen).toHaveBeenCalledWith('EMAIL_SENT', 'CLOSE', expect.anything());
     expect(close).toHaveBeenCalled();
   });
 });

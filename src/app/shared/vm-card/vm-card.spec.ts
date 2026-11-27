@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { provideTranslateService } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
 import { VmCard } from './vm-card';
@@ -44,7 +44,14 @@ describe('VmCard', () => {
   }
 
   function clickStart() {
-    button('Start VM').click();
+    button('START').click();
+    fixture.detectChanges();
+  }
+
+  function useTranslations(translations: Record<string, string>) {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', translations);
+    translate.use('en');
     fixture.detectChanges();
   }
 
@@ -54,6 +61,7 @@ describe('VmCard', () => {
   }
 
   it('shows the labels as tooltip on the card title', () => {
+    useTranslations({ LABEL_CONTEXT: 'Context', LABEL_GROUP: 'Group', LABEL_OWNER: 'Owner' });
     const title = fixture.debugElement.query(By.css('mat-card-title'));
 
     expect(title.injector.get(MatTooltip).message).toBe(
@@ -66,6 +74,8 @@ describe('VmCard', () => {
   });
 
   it('shows the IP address', () => {
+    useTranslations({ IP_ADDRESS: 'IP: {{ip}}' });
+
     expect(fixture.nativeElement.querySelector('mat-card-subtitle').textContent).toContain(
       'IP: 10.0.0.1',
     );
@@ -77,7 +87,7 @@ describe('VmCard', () => {
 
     const subtitle = fixture.nativeElement.querySelector('mat-card-subtitle').textContent;
     expect(subtitle).toContain('NO_PUBLIC_IP');
-    expect(subtitle).not.toContain('IP:');
+    expect(subtitle).not.toContain('IP_ADDRESS');
   });
 
   it('disables Stop while a start is in progress (B5)', () => {
@@ -85,31 +95,31 @@ describe('VmCard', () => {
 
     clickStart();
 
-    expect(button('Stop VM').disabled).toBe(true);
+    expect(button('STOP').disabled).toBe(true);
   });
 
   it('disables Start while a stop is in progress (B5)', () => {
     vmApi.stopAndWatch.mockReturnValue(new Subject<State>());
     setState(State.Running);
 
-    button('Stop VM').click();
+    button('STOP').click();
     fixture.detectChanges();
 
-    expect(button('Start VM').disabled).toBe(true);
+    expect(button('START').disabled).toBe(true);
   });
 
   it('disables Start but not Stop when the VM is running (B5)', () => {
     setState(State.Running);
 
-    expect(button('Start VM').disabled).toBe(true);
-    expect(button('Stop VM').disabled).toBe(false);
+    expect(button('START').disabled).toBe(true);
+    expect(button('STOP').disabled).toBe(false);
   });
 
   it('disables Stop but not Start when the VM is stopped (B5)', () => {
     setState(State.Stopped);
 
-    expect(button('Start VM').disabled).toBe(false);
-    expect(button('Stop VM').disabled).toBe(true);
+    expect(button('START').disabled).toBe(false);
+    expect(button('STOP').disabled).toBe(true);
   });
 
   it('shows the states reported while the VM starts', () => {
@@ -121,7 +131,7 @@ describe('VmCard', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('STARTING');
-    expect(button('Start VM').disabled).toBe(true);
+    expect(button('START').disabled).toBe(true);
   });
 
   it('ends the start action once the VM is running', () => {
@@ -129,8 +139,8 @@ describe('VmCard', () => {
 
     clickStart();
 
-    expect(button('Start VM').querySelector('mat-progress-spinner')).toBeNull();
-    expect(button('Stop VM').disabled).toBe(false);
+    expect(button('START').querySelector('mat-progress-spinner')).toBeNull();
+    expect(button('STOP').disabled).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('RUNNING');
   });
 
@@ -148,7 +158,7 @@ describe('VmCard', () => {
 
     clickStart();
 
-    expect(button('Start VM').disabled).toBe(false);
+    expect(button('START').disabled).toBe(false);
   });
 
   it('stops watching when the card is destroyed (B2)', () => {
@@ -176,7 +186,7 @@ describe('VmCard', () => {
         clickStart();
 
         expect(snackOpen).toHaveBeenCalledExactlyOnceWith(key, 'CLOSE', expect.anything());
-        expect(button('Start VM').disabled).toBe(false);
+        expect(button('START').disabled).toBe(false);
       });
     }
 
@@ -192,7 +202,7 @@ describe('VmCard', () => {
       vmApi.stopAndWatch.mockReturnValue(httpError(500));
       setState(State.Running);
 
-      button('Stop VM').click();
+      button('STOP').click();
 
       expect(snackOpen).toHaveBeenCalledExactlyOnceWith(
         'VM_ACTION_FAILED',
@@ -204,7 +214,7 @@ describe('VmCard', () => {
     it('shows a message when sync fails', () => {
       vmApi.sync.mockReturnValue(httpError(403));
 
-      button('Sync VM').click();
+      button('SYNC').click();
 
       expect(snackOpen).toHaveBeenCalledExactlyOnceWith(
         'VM_ACTION_FORBIDDEN',
@@ -227,7 +237,7 @@ describe('VmCard', () => {
         'CLOSE',
         expect.anything(),
       );
-      expect(button('Start VM').disabled).toBe(false);
+      expect(button('START').disabled).toBe(false);
     });
   });
 });

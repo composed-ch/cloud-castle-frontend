@@ -39,7 +39,9 @@ export class PasswordResetDialog {
     if (this.form.invalid) return;
     this.loading.set(true);
     this.passwordReset.requestReset(this.form.getRawValue().email).subscribe(() => {
-      this.snack.open(this.translate.instant('EMAIL_SENT'), 'OK', { duration: 5000 });
+      this.snack.open(this.translate.instant('EMAIL_SENT'), this.translate.instant('CLOSE'), {
+        duration: 5000,
+      });
       this.dialogRef.close();
     });
   }

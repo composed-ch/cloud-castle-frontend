@@ -60,7 +60,7 @@ describe('LoginPage', () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="Show password"]')!;
+    const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="SHOW_PASSWORD"]')!;
     const input = el.querySelector<HTMLInputElement>('input[formControlName="password"]')!;
 
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
