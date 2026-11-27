@@ -10,7 +10,7 @@ export function mapVm(raw: any): Vm {
     return {
         id: raw.id,
         name: raw.name,
-        labels: raw.labels,
+        labels: raw.labels ?? {},
         ip: raw.ip,
         state: isState(raw.state) ? raw.state : State.Error
     };

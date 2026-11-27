@@ -9,10 +9,10 @@ describe('labelsTooltip', () => {
   });
 
   it('omits only the missing ones when some labels are missing', () => {
-    expect(labelsTooltip({ owner: 'alice' } as Vm['labels'])).toBe('Owner: alice');
+    expect(labelsTooltip({ owner: 'alice' })).toBe('Owner: alice');
   });
 
   it('returns an empty string when all labels are missing', () => {
-    expect(labelsTooltip({} as Vm['labels'])).toBe('');
+    expect(labelsTooltip({})).toBe('');
   });
 });
