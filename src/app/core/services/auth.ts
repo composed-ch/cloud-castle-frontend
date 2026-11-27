@@ -9,11 +9,12 @@ export type LoginResult = 'success' | 'invalid-credentials' | 'error';
 export class Auth {
   private http = inject(HttpClient);
   private readonly url = `${environment.backendUrl}/login`;
-  private readonly token = signal(localStorage.getItem('jwt'));
+  private readonly jwt = signal(localStorage.getItem('jwt'));
   private readonly user = signal(localStorage.getItem('username'));
 
+  readonly token = this.jwt.asReadonly();
   readonly username = this.user.asReadonly();
-  readonly isLoggedIn = computed(() => !!this.token());
+  readonly isLoggedIn = computed(() => !!this.jwt());
 
   login(username: string, password: string): Observable<LoginResult> {
     username = username.toLowerCase();
@@ -22,7 +23,7 @@ export class Auth {
         localStorage.setItem('username', username);
         localStorage.setItem('jwt', response.token);
         this.user.set(username);
-        this.token.set(response.token);
+        this.jwt.set(response.token);
         return 'success';
       }),
       catchError((error: HttpErrorResponse) =>
@@ -35,6 +36,6 @@ export class Auth {
     localStorage.removeItem('username');
     localStorage.removeItem('jwt');
     this.user.set(null);
-    this.token.set(null);
+    this.jwt.set(null);
   }
 }

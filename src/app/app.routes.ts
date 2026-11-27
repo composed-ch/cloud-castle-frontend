@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginPage } from './features/login/login-page';
-import { AuthGuard } from './core/guards/auth-guard';
+import { authGuard } from './core/guards/auth-guard';
 import { PasswordResetPage } from './features/password-reset/password-reset-page';
 
 export const routes: Routes = [
@@ -10,7 +10,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./features/dashboard/dashboard-page')
       .then(m => m.DashboardPage),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   { path: '**', redirectTo: '' }
 ]
