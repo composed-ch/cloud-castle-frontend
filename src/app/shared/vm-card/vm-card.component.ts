@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Subscription, interval, take, takeWhile, switchMap } from 'rxjs';
+import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
@@ -66,21 +66,17 @@ export class VmCardComponent {
   }
 
   private pollVmState() {
-    const pollSubscription = interval(2000).pipe(
+    interval(2000).pipe(
       take(120),
-      switchMap(() => this.vmService.sync(this.vm.id))
+      switchMap(() => this.vmService.sync(this.vm.id)),
+      takeWhile(response => !this.isFinalState(response.state), true),
+      finalize(() => this.pollingAction = null)
     ).subscribe({
       next: (response) => {
         this.vm.state = response.state;
-        if (this.isFinalState(response.state)) {
-          pollSubscription.unsubscribe();
-          this.pollingAction = null;
-        }
       },
       error: (err) => {
         console.error(`Polling error ${this.vm.name}`, err);
-        this.pollingAction = null;
-        pollSubscription.unsubscribe();
       }
     });
   }
