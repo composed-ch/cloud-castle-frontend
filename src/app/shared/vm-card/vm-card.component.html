@@ -17,20 +17,22 @@
   <mat-card-actions>
     <button mat-icon-button matTooltip="{{ 'START' | translate }}" aria-label="Start VM" (click)="start()"
       [disabled]="!canStart">
-      <ng-container *ngIf="pollingAction !== 'start'; else loading">
+      @if (pollingAction !== 'start') {
         <mat-icon>play_arrow</mat-icon>
-      </ng-container>
-      <ng-template #loading>
+      } @else {
         <mat-progress-spinner diameter="24" mode="indeterminate" color="primary" [strokeWidth]="3">
         </mat-progress-spinner>
-      </ng-template>
+      }
     </button>
 
     <button mat-icon-button matTooltip="{{ 'STOP' | translate }}" aria-label="Stop VM" (click)="stop()"
       [disabled]="!canStop">
-      <ng-container *ngIf="pollingAction !== 'stop'; else loading">
+      @if (pollingAction !== 'stop') {
         <mat-icon>stop</mat-icon>
-      </ng-container>
+      } @else {
+        <mat-progress-spinner diameter="24" mode="indeterminate" color="primary" [strokeWidth]="3">
+        </mat-progress-spinner>
+      }
     </button>
 
     <button mat-icon-button matTooltip="{{ 'SYNC' | translate }}" aria-label="Sync VM" (click)="sync()">

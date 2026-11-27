@@ -1,18 +1,28 @@
 <h2>{{ 'DASHBOARD_TITLE' | translate }}</h2>
 
-<div class="dashboard-status" *ngIf="status === 'loading'">
-  <mat-progress-spinner mode="indeterminate" diameter="48"></mat-progress-spinner>
-</div>
+@if (status === 'loading') {
+  <div class="dashboard-status">
+    <mat-progress-spinner mode="indeterminate" diameter="48"></mat-progress-spinner>
+  </div>
+}
 
-<div class="dashboard-status" *ngIf="status === 'error'" role="alert">
-  <p>{{ 'DASHBOARD_LOAD_ERROR' | translate }}</p>
-  <button mat-stroked-button class="retry" type="button" (click)="load()">{{ 'RETRY' | translate }}</button>
-</div>
+@if (status === 'error') {
+  <div class="dashboard-status" role="alert">
+    <p>{{ 'DASHBOARD_LOAD_ERROR' | translate }}</p>
+    <button mat-stroked-button class="retry" type="button" (click)="load()">{{ 'RETRY' | translate }}</button>
+  </div>
+}
 
-<div class="dashboard-status" *ngIf="status === 'loaded' && vms.length === 0">
-  <p>{{ 'NO_VMS' | translate }}</p>
-</div>
+@if (status === 'loaded' && vms.length === 0) {
+  <div class="dashboard-status">
+    <p>{{ 'NO_VMS' | translate }}</p>
+  </div>
+}
 
-<div class="dashboard-container" *ngIf="status === 'loaded'">
-  <app-vm-card *ngFor="let vm of vms" [vm]="vm"></app-vm-card>
-</div>
+@if (status === 'loaded') {
+  <div class="dashboard-container">
+    @for (vm of vms; track vm.id) {
+      <app-vm-card [vm]="vm"></app-vm-card>
+    }
+  </div>
+}

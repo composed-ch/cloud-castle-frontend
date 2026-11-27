@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -15,7 +14,6 @@ import { ResetPasswordDialogComponent } from '../password-reset-dialog/password-
 @Component({
   selector: 'app-login-page',
   imports: [
-    CommonModule,
     TranslateModule,
     ReactiveFormsModule,
     MatFormFieldModule,

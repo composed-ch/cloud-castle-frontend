@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,7 +13,6 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password.va
 @Component({
   selector: 'app-password-reset-page',
   imports: [
-    CommonModule,
     TranslateModule,
     ReactiveFormsModule,
     MatFormFieldModule,

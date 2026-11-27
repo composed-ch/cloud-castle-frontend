@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { VmService } from '../../core/services/vm.service';
 import { VmCardComponent } from '../../shared/vm-card/vm-card.component';
 import { Vm } from '../../core/models/vm.model';
@@ -13,7 +12,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   selector: 'app-dashboard-page',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     VmCardComponent,
     MatSlideToggleModule,
