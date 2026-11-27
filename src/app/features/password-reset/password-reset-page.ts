@@ -1,10 +1,10 @@
-import { Component, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PasswordResetApi } from '../../core/services/password-reset-api';
@@ -18,7 +18,7 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password-va
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule,
+    PasswordToggle,
   ],
   templateUrl: './password-reset-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,17 +41,7 @@ export class PasswordResetPage {
       validators: [matchFields('password', 'confirm')],
     },
   );
-  readonly showPassword = signal(false);
-  readonly showConfirm = signal(false);
   readonly token = input.required<string>();
-
-  togglePasswordVisibility() {
-    this.showPassword.update((visible) => !visible);
-  }
-
-  toggleConfirmVisibility() {
-    this.showConfirm.update((visible) => !visible);
-  }
 
   onSubmit(): void {
     if (!this.resetForm.valid) return;

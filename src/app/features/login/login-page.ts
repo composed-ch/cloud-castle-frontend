@@ -1,10 +1,10 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Auth, LoginResult } from '../../core/services/auth';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -19,7 +19,7 @@ import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dia
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule,
+    PasswordToggle,
   ],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,11 +37,6 @@ export class LoginPage {
     username: ['', Validators.required],
     password: ['', Validators.required],
   });
-  readonly showPassword = signal(false);
-
-  togglePasswordVisibility() {
-    this.showPassword.update((visible) => !visible);
-  }
 
   openResetDialog() {
     this.dialog.open(PasswordResetDialog, { width: '380px' });
