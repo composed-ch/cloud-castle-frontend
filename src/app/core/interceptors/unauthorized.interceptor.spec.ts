@@ -46,7 +46,7 @@ describe('unauthorizedInterceptor', () => {
     expect(localStorage.getItem('jwt')).toBeNull();
     expect(localStorage.getItem('username')).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/login']);
-    expect(error).toBeDefined();
+    expect((error as { status: number }).status).toBe(401);
   });
 
   it('passes a 401 from the login request through unchanged (B7)', () => {

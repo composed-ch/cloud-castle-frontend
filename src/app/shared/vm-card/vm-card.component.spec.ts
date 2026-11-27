@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -11,6 +13,7 @@ import { State } from '../../core/models/state.enum';
 describe('VmCardComponent', () => {
   let fixture: ComponentFixture<VmCardComponent>;
   let vmService: jasmine.SpyObj<VmService>;
+  let snackOpen: jasmine.Spy;
 
   const POLL_INTERVAL_MS = 2000;
   const MAX_POLLS = 120;
@@ -24,6 +27,8 @@ describe('VmCardComponent', () => {
       imports: [VmCardComponent, TranslateModule.forRoot()],
       providers: [{ provide: VmService, useValue: vmService }],
     }).compileComponents();
+
+    snackOpen = spyOn(MatSnackBar.prototype, 'open');
 
     fixture = TestBed.createComponent(VmCardComponent);
     fixture.componentInstance.vm = {
@@ -141,4 +146,55 @@ describe('VmCardComponent', () => {
 
     expect(vmService.sync).not.toHaveBeenCalled();
   }));
+
+  describe('error messages (B7)', () => {
+    const httpError = (status: number) => throwError(() => new HttpErrorResponse({ status }));
+
+    for (const [status, key] of [[403, 'VM_ACTION_FORBIDDEN'], [404, 'VM_NOT_FOUND'], [500, 'VM_ACTION_FAILED'], [0, 'VM_ACTION_FAILED']] as const) {
+      it(`shows ${key} and re-enables Start when start fails with ${status}`, () => {
+        vmService.start.and.returnValue(httpError(status));
+
+        clickStart();
+
+        expect(snackOpen).toHaveBeenCalledOnceWith(key, 'CLOSE', jasmine.anything());
+        expect(button('Start VM').disabled).toBeFalse();
+      });
+    }
+
+    it('shows no message on 401, which the interceptor handles', () => {
+      vmService.start.and.returnValue(httpError(401));
+
+      clickStart();
+
+      expect(snackOpen).not.toHaveBeenCalled();
+    });
+
+    it('shows a message when stop fails', () => {
+      vmService.stop.and.returnValue(httpError(500));
+      setState(State.Running);
+
+      button('Stop VM').click();
+
+      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FAILED', 'CLOSE', jasmine.anything());
+    });
+
+    it('shows a message when sync fails', () => {
+      vmService.sync.and.returnValue(httpError(403));
+
+      button('Sync VM').click();
+
+      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FORBIDDEN', 'CLOSE', jasmine.anything());
+    });
+
+    it('shows a message and re-enables Start when polling fails', fakeAsync(() => {
+      vmService.sync.and.returnValue(httpError(500));
+
+      clickStart();
+      tick(POLL_INTERVAL_MS);
+      fixture.detectChanges();
+
+      expect(snackOpen).toHaveBeenCalledOnceWith('VM_ACTION_FAILED', 'CLOSE', jasmine.anything());
+      expect(button('Start VM').disabled).toBeFalse();
+    }));
+  });
 });

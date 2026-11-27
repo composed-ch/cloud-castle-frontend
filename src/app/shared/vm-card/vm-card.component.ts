@@ -12,7 +12,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { VmService } from '../../core/services/vm.service';
 import { Vm } from '../../core/models/vm.model';
 import { State } from '../../core/models/state.enum';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { labelsTooltip } from './labels-tooltip';
 
 @Component({
@@ -35,7 +37,12 @@ export class VmCardComponent {
   @Input() vm!: Vm;
   pollingAction: 'start' | 'stop' | null = null;
   readonly labelsTooltip = labelsTooltip;
-  constructor(private vmService: VmService, private destroyRef: DestroyRef) { }
+  constructor(
+    private vmService: VmService,
+    private destroyRef: DestroyRef,
+    private snackBar: MatSnackBar,
+    private translate: TranslateService
+  ) { }
 
   get canStart(): boolean {
     return this.pollingAction === null && this.vm.state !== State.Running;
@@ -53,8 +60,9 @@ export class VmCardComponent {
       next: () => {
         this.pollVmState();
       },
-      error: (_err) => {
+      error: (err) => {
         this.pollingAction = null;
+        this.showError(err);
       }
     });
   }
@@ -67,8 +75,9 @@ export class VmCardComponent {
       next: () => {
         this.pollVmState();
       },
-      error: (_err) => {
+      error: (err) => {
         this.pollingAction = null;
+        this.showError(err);
       }
     });
   }
@@ -76,9 +85,12 @@ export class VmCardComponent {
   sync() {
     this.vmService.sync(this.vm.id).pipe(
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe((response) => {
-      this.vm.state = response.state;
-      if (this.isFinalState(this.vm.state)) this.pollingAction = null;
+    ).subscribe({
+      next: (response) => {
+        this.vm.state = response.state;
+        if (this.isFinalState(this.vm.state)) this.pollingAction = null;
+      },
+      error: (err) => this.showError(err)
     });
   }
 
@@ -93,10 +105,17 @@ export class VmCardComponent {
       next: (response) => {
         this.vm.state = response.state;
       },
-      error: (err) => {
-        console.error(`Polling error ${this.vm.name}`, err);
-      }
+      error: (err) => this.showError(err)
     });
+  }
+
+  private showError(error: unknown) {
+    const status = error instanceof HttpErrorResponse ? error.status : undefined;
+    if (status === 401) return; // session expired: the unauthorized interceptor redirects to login
+    const key = status === 403 ? 'VM_ACTION_FORBIDDEN'
+      : status === 404 ? 'VM_NOT_FOUND'
+      : 'VM_ACTION_FAILED';
+    this.snackBar.open(this.translate.instant(key), this.translate.instant('CLOSE'), { duration: 5000 });
   }
 
   private isFinalState(state: State): boolean {

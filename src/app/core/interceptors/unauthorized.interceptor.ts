@@ -19,7 +19,6 @@ export const unauthorizedInterceptor: HttpInterceptorFn = (req, next) => {
                 console.error('401 Unauthorized: Token expired or invalid. Redirecting to login.');
                 auth.logout();
                 router.navigate(['/login']);
-                return throwError(() => new Error('Session expired. Redirected to login.'));
             }
             return throwError(() => error);
         })
