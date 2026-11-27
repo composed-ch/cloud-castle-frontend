@@ -9,7 +9,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Auth, LoginResult } from '../../core/services/auth';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ResetPasswordDialogComponent } from '../password-reset-dialog/password-reset-dialog';
+import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dialog';
 
 @Component({
   selector: 'app-login-page',
@@ -49,7 +49,7 @@ export class LoginPage {
   }
 
   openResetDialog() {
-    this.dialog.open(ResetPasswordDialogComponent, { width: '380px' });
+    this.dialog.open(PasswordResetDialog, { width: '380px' });
   }
 
   onSubmit(): void {

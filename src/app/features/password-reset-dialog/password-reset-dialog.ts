@@ -17,8 +17,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./password-reset-dialog.css']
 })
-export class ResetPasswordDialogComponent {
-  dialogRef = inject(MatDialogRef<ResetPasswordDialogComponent>);
+export class PasswordResetDialog {
+  dialogRef = inject(MatDialogRef<PasswordResetDialog>);
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private passwordReset = inject(PasswordResetApi);
