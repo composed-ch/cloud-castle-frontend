@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { App } from './app';
 import { Auth } from './core/services/auth';
+import { version } from '../../package.json';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -39,6 +40,10 @@ describe('App', () => {
 
   it('should render the toolbar title', () => {
     expect(render().el.querySelector('mat-toolbar .title')?.textContent).toContain('Composed Cloud Castle');
+  });
+
+  it('shows the version from package.json in the toolbar', () => {
+    expect(render().el.querySelector('mat-toolbar .title')?.textContent?.trim()).toBe(`Composed Cloud Castle ${version}`);
   });
 
   describe('when logged out', () => {

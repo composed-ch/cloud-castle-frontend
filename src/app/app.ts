@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Auth } from './core/services/auth';
 import { TranslateService } from '@ngx-translate/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { version } from '../../package.json';
 
 const SUPPORTED_LANGUAGES = ['en', 'de'];
 
@@ -30,6 +31,7 @@ export class App {
   private router = inject(Router);
   private translate = inject(TranslateService);
 
+  readonly version = version;
   currentYear = new Date().getFullYear();
   readonly currentLang = signal(savedLanguage());
 
