@@ -1,9 +1,11 @@
 import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { routes } from '../../app.routes';
 import { PasswordResetPage } from './password-reset-page';
 import { PasswordResetApi } from '../../core/services/password-reset-api';
 
@@ -19,9 +21,8 @@ describe('PasswordResetPage', () => {
       imports: [PasswordResetPage],
       providers: [
         provideTranslateService(),
-        provideRouter([]),
+        provideRouter(routes, withComponentInputBinding()),
         { provide: PasswordResetApi, useValue: passwordReset },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ token: 'reset-token' })) } },
       ],
     }).compileComponents();
 
@@ -29,32 +30,32 @@ describe('PasswordResetPage', () => {
     snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);
   });
 
-  function submitValidForm() {
-    const fixture = TestBed.createComponent(PasswordResetPage);
-    fixture.detectChanges();
-    fixture.componentInstance.resetForm.setValue({
+  async function submitValidForm() {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/password-reset/reset-token', PasswordResetPage);
+    page.resetForm.setValue({
       email: 'alice@example.com',
       password: 'abcdefgh1',
       confirm: 'abcdefgh1',
     });
-    fixture.detectChanges();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    harness.detectChanges();
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
   }
 
-  it('goes to /login and confirms the change after a successful reset (B6)', () => {
+  it('goes to /login and confirms the change after a successful reset (B6)', async () => {
     passwordReset.confirmReset.mockReturnValue(of(true));
 
-    submitValidForm();
+    await submitValidForm();
 
     expect(passwordReset.confirmReset).toHaveBeenCalledWith('alice@example.com', 'reset-token', 'abcdefgh1');
     expect(navigate).toHaveBeenCalledWith(['/login']);
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'OK', expect.anything());
   });
 
-  it('stays on the page and shows an error when the reset fails', () => {
+  it('stays on the page and shows an error when the reset fails', async () => {
     passwordReset.confirmReset.mockReturnValue(of(false));
 
-    submitValidForm();
+    await submitValidForm();
 
     expect(navigate).not.toHaveBeenCalled();
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', expect.anything());
