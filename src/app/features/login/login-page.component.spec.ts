@@ -2,7 +2,7 @@ import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { LoginPageComponent } from './login-page.component';
 import { AuthService, LoginResult } from '../../core/services/auth.service';
@@ -16,8 +16,8 @@ describe('LoginPageComponent', () => {
     auth = { login: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [LoginPageComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+      imports: [LoginPageComponent],
+      providers: [provideTranslateService(), provideRouter([]), { provide: AuthService, useValue: auth }],
     }).compileComponents();
 
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

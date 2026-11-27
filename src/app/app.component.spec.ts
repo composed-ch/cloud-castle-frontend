@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
@@ -10,8 +10,9 @@ describe('AppComponent', () => {
     localStorage.clear();
 
     await TestBed.configureTestingModule({
-      imports: [AppComponent, TranslateModule.forRoot()],
+      imports: [AppComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -87,7 +88,7 @@ describe('AppComponent', () => {
 
       fixture.componentInstance.switchLanguage('de');
 
-      expect(translate.currentLang).toBe('de');
+      expect(translate.getCurrentLang()).toBe('de');
       expect(localStorage.getItem('appLanguage')).toBe('de');
     });
   });

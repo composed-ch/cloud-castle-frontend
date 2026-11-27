@@ -3,7 +3,7 @@ import { VmService } from '../../core/services/vm.service';
 import { VmCardComponent } from '../../shared/vm-card/vm-card.component';
 import { Vm } from '../../core/models/vm.model';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -12,7 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   selector: 'app-dashboard-page',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     VmCardComponent,
     MatSlideToggleModule,
     MatButtonModule,

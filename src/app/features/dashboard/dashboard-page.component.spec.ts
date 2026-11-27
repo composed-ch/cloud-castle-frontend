@@ -1,6 +1,6 @@
 import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 import { DashboardPageComponent } from './dashboard-page.component';
 import { VmService } from '../../core/services/vm.service';
@@ -23,8 +23,8 @@ describe('DashboardPageComponent', () => {
     vmService = { getVms: vi.fn(), start: vi.fn(), stop: vi.fn(), sync: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [DashboardPageComponent, TranslateModule.forRoot()],
-      providers: [{ provide: VmService, useValue: vmService }],
+      imports: [DashboardPageComponent],
+      providers: [provideTranslateService(), { provide: VmService, useValue: vmService }],
     }).compileComponents();
   });
 

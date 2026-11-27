@@ -2,7 +2,7 @@ import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { PasswordResetPageComponent } from './password-reset-page.component';
 import { PasswordResetService } from '../../core/services/password-reset.service';
@@ -16,8 +16,9 @@ describe('PasswordResetPageComponent', () => {
     passwordReset = { confirmReset: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PasswordResetPageComponent, TranslateModule.forRoot()],
+      imports: [PasswordResetPageComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: PasswordResetService, useValue: passwordReset },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ token: 'reset-token' })) } },

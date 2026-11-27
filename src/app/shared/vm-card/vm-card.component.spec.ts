@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
 import { VmCardComponent } from './vm-card.component';
@@ -25,8 +25,8 @@ describe('VmCardComponent', () => {
     vmService.stop.mockReturnValue(of(undefined));
 
     await TestBed.configureTestingModule({
-      imports: [VmCardComponent, TranslateModule.forRoot()],
-      providers: [{ provide: VmService, useValue: vmService }],
+      imports: [VmCardComponent],
+      providers: [provideTranslateService(), { provide: VmService, useValue: vmService }],
     }).compileComponents();
 
     snackOpen = vi.spyOn(MatSnackBar.prototype, 'open').mockReturnValue(undefined!);

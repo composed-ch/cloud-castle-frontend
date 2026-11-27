@@ -12,7 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { VmService } from '../../core/services/vm.service';
 import { Vm } from '../../core/models/vm.model';
 import { State } from '../../core/models/state.enum';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { labelsTooltip } from './labels-tooltip';
@@ -22,7 +22,7 @@ import { labelsTooltip } from './labels-tooltip';
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule,
+    TranslatePipe,
     MatCardModule,
     MatButtonModule,
     MatIconModule,

@@ -35,7 +35,7 @@ export class AppComponent {
   ) {
     const savedLang = localStorage.getItem("appLanguage");
     this.currentLang = savedLang ? savedLang : 'en';
-    translate.setDefaultLang(this.currentLang);
+    translate.setFallbackLang(this.currentLang);
   }
 
   logout() {
