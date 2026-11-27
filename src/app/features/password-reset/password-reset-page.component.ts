@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password.va
     MatSnackBarModule
   ],
   templateUrl: './password-reset-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './password-reset-page.component.css'
 })
 export class PasswordResetPageComponent {

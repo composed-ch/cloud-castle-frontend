@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input } from '@angular/core';
+import { Component, DestroyRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
@@ -31,6 +31,7 @@ import { labelsTooltip } from './labels-tooltip';
     MatProgressSpinnerModule
   ],
   templateUrl: './vm-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vm-card.component.css']
 })
 export class VmCardComponent {
