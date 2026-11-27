@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
@@ -35,15 +35,14 @@ import { labelsTooltip } from './labels-tooltip';
   styleUrls: ['./vm-card.css']
 })
 export class VmCard {
+  private vmApi = inject(VmApi);
+  private destroyRef = inject(DestroyRef);
+  private snackBar = inject(MatSnackBar);
+  private translate = inject(TranslateService);
+
   @Input() vm!: Vm;
   pollingAction: 'start' | 'stop' | null = null;
   readonly labelsTooltip = labelsTooltip;
-  constructor(
-    private vmApi: VmApi,
-    private destroyRef: DestroyRef,
-    private snackBar: MatSnackBar,
-    private translate: TranslateService
-  ) { }
 
   get canStart(): boolean {
     return this.pollingAction === null && this.vm.state !== State.Running;

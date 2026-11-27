@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { VmApi } from '../../core/services/vm-api';
 import { VmCard } from '../../shared/vm-card/vm-card';
 import { Vm } from '../../core/models/vm';
@@ -23,10 +23,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   styleUrls: ['./dashboard-page.css']
 })
 export class DashboardPage implements OnInit {
+  private vmApi = inject(VmApi);
+
   vms: Vm[] = [];
   status: 'loading' | 'loaded' | 'error' = 'loading';
-
-  constructor(private vmApi: VmApi) { }
 
   ngOnInit() {
     this.load();

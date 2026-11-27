@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map, catchError, of } from 'rxjs';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -7,10 +7,8 @@ export type LoginResult = 'success' | 'invalid-credentials' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
-
+  private http = inject(HttpClient);
   private readonly url = `${environment.backendUrl}/login`;
-
-  constructor(private http: HttpClient) { }
 
   login(username: string, password: string): Observable<LoginResult> {
     username = username.toLowerCase();

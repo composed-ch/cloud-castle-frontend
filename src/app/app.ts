@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,18 +24,18 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
   styleUrl: './app.css'
 })
 export class App {
+  auth = inject(Auth);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+
   title = 'Composed Cloud Castle';
   currentYear = new Date().getFullYear();
   currentLang: string;
 
-  constructor(
-    public auth: Auth,
-    private router: Router,
-    private translate: TranslateService
-  ) {
+  constructor() {
     const savedLang = localStorage.getItem("appLanguage");
     this.currentLang = savedLang ? savedLang : 'en';
-    translate.setFallbackLang(this.currentLang);
+    this.translate.setFallbackLang(this.currentLang);
   }
 
   logout() {

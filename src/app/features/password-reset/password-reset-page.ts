@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,18 +26,19 @@ import { minUniqueChars, matchFields } from '../../shared/validators/password-va
   styleUrl: './password-reset-page.css'
 })
 export class PasswordResetPage {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
+  private passwordReset = inject(PasswordResetApi);
+  private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
+
   resetForm: FormGroup;
   showPassword = false;
   showConfirm = false;
   token?: string;
 
-  constructor(
-    private fb: FormBuilder,
-    private router: Router,
-    private snackBar: MatSnackBar,
-    private passwordReset: PasswordResetApi,
-    private translate: TranslateService,
-    private route: ActivatedRoute) {
+  constructor() {
     this.resetForm = this.fb.group({
       email:     ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, minUniqueChars(8)]],

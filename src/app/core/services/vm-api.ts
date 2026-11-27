@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Vm } from '../../core/models/vm';
@@ -9,8 +9,7 @@ import { State } from '../models/state';
 
 @Injectable({ providedIn: 'root' })
 export class VmApi {
-
-  constructor(private http: HttpClient) { }
+  private http = inject(HttpClient);
 
   getVms(simulate: boolean = false): Observable<Vm[]> {
     const data$ = this.http.get<any[]>(`${environment.backendUrl}/instances`);

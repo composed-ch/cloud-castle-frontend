@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -28,15 +28,16 @@ import { ResetPasswordDialogComponent } from '../password-reset-dialog/password-
   styleUrl: './login-page.css'
 })
 export class LoginPage {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private auth = inject(Auth);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private translate = inject(TranslateService);
+
   loginForm: FormGroup;
   showPassword = false;
-  constructor(
-    private fb: FormBuilder,
-    private router: Router,
-    private auth: Auth,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog,
-    private translate: TranslateService) {
+  constructor() {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
       password: ['', Validators.required]
