@@ -80,7 +80,7 @@ export class PasswordResetPageComponent {
     });
   }
 
-  naviageToLogin() {
+  navigateToLogin() {
     this.router.navigateByUrl("/login");
   }
 }
