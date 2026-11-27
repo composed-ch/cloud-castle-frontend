@@ -19,7 +19,7 @@ export class Auth {
   login(username: string, password: string): Observable<LoginResult> {
     username = username.toLowerCase();
     return this.http.post<{ token: string }>(this.url, { username, password }).pipe(
-      map((response: { token: string; }): LoginResult => {
+      map((response: { token: string }): LoginResult => {
         localStorage.setItem('username', username);
         localStorage.setItem('jwt', response.token);
         this.user.set(username);
@@ -27,8 +27,8 @@ export class Auth {
         return 'success';
       }),
       catchError((error: HttpErrorResponse) =>
-        of<LoginResult>(error.status === 401 ? 'invalid-credentials' : 'error')
-      )
+        of<LoginResult>(error.status === 401 ? 'invalid-credentials' : 'error'),
+      ),
     );
   }
 

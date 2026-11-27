@@ -36,7 +36,6 @@ mat-card-actions {
 }
 
 mat-chip {
-
   &.running,
   &.starting {
     background-color: #c3e9d0;

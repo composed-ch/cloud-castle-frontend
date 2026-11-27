@@ -16,15 +16,10 @@ function savedLanguage(): string {
 
 @Component({
   selector: 'app-root',
-  imports: [
-    RouterOutlet,
-    MatToolbarModule,
-    MatButtonModule,
-    MatButtonToggleModule
-  ],
+  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, MatButtonToggleModule],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   auth = inject(Auth);
@@ -50,5 +45,4 @@ export class App {
     this.translate.use(lang);
     localStorage.setItem('appLanguage', lang);
   }
-
 }

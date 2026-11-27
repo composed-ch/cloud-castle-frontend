@@ -12,7 +12,10 @@ describe('jwtInterceptor', () => {
 
   function setup() {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([jwtInterceptor])), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([jwtInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     http = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);

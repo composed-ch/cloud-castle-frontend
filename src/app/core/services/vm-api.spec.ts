@@ -22,7 +22,7 @@ describe('VmApi.sync', () => {
 
   function syncWith(state: unknown): State | undefined {
     let result: State | undefined;
-    service.sync('vm-1').subscribe(r => result = r.state);
+    service.sync('vm-1').subscribe((r) => (result = r.state));
     httpMock.expectOne(stateUrl).flush({ state });
     return result;
   }

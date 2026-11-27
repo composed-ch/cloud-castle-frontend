@@ -12,14 +12,14 @@ export class PasswordResetApi {
     const url = `${this.base}/password/reset`;
     return this.http.post<void>(url, { email }).pipe(
       map(() => true),
-      catchError(() => of(true))
+      catchError(() => of(true)),
     );
   }
 
   confirmReset(email: string, token: string, password: string): Observable<boolean> {
     return this.http.post<void>(`${this.base}/password/new`, { email, token, password }).pipe(
       map(() => true),
-      catchError(() => of(false))
+      catchError(() => of(false)),
     );
   }
 }

@@ -13,16 +13,14 @@ export class VmApi {
 
   getVms(): Observable<Vm[]> {
     const data$ = this.http.get<RawVm[]>(`${environment.backendUrl}/instances`);
-    return data$.pipe(
-      map(mapVms)
-    );
+    return data$.pipe(map(mapVms));
   }
 
   sync(id: string): Observable<{ state: State }> {
     return this.http.get<{ state: string }>(`${environment.backendUrl}/instance/${id}/state`).pipe(
-      map(response => ({
-        state: toState(response.state)
-      }))
+      map((response) => ({
+        state: toState(response.state),
+      })),
     );
   }
 

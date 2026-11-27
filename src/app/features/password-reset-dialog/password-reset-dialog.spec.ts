@@ -33,7 +33,9 @@ describe('PasswordResetDialog', () => {
   });
 
   function sendButton() {
-    return (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    return (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!;
   }
 
   function submit(email: string) {

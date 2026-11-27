@@ -6,22 +6,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-
 @Component({
   selector: 'app-dashboard-page',
-  imports: [
-    TranslatePipe,
-    VmCard,
-    MatButtonModule,
-    MatProgressSpinnerModule
-  ],
+  imports: [TranslatePipe, VmCard, MatButtonModule, MatProgressSpinnerModule],
   templateUrl: './dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './dashboard-page.css'
+  styleUrl: './dashboard-page.css',
 })
 export class DashboardPage {
   private vmApi = inject(VmApi);
 
   readonly vms = rxResource({ stream: () => this.vmApi.getVms(), defaultValue: [] });
-
 }

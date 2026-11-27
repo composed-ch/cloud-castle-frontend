@@ -1,4 +1,13 @@
-import { Component, DestroyRef, ChangeDetectionStrategy, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ChangeDetectionStrategy,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, take, takeWhile, switchMap } from 'rxjs';
 
@@ -28,11 +37,11 @@ import { labelsTooltip } from './labels-tooltip';
     MatIconModule,
     MatChipsModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
   ],
   templateUrl: './vm-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './vm-card.css'
+  styleUrl: './vm-card.css',
 })
 export class VmCard {
   private vmApi = inject(VmApi);
@@ -43,80 +52,93 @@ export class VmCard {
   readonly vm = input.required<Vm>();
   readonly state = linkedSignal(() => this.vm().state);
   readonly pollingAction = signal<'start' | 'stop' | null>(null);
-  readonly canStart = computed(() => this.pollingAction() === null && this.state() !== State.Running);
-  readonly canStop = computed(() => this.pollingAction() === null && this.state() !== State.Stopped);
+  readonly canStart = computed(
+    () => this.pollingAction() === null && this.state() !== State.Running,
+  );
+  readonly canStop = computed(
+    () => this.pollingAction() === null && this.state() !== State.Stopped,
+  );
   readonly labelsTooltip = labelsTooltip;
 
   start() {
     this.pollingAction.set('start');
-    this.vmApi.start(this.vm().id).pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: () => {
-        this.pollVmState();
-      },
-      error: (err) => {
-        this.pollingAction.set(null);
-        this.showError(err);
-      }
-    });
+    this.vmApi
+      .start(this.vm().id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.pollVmState();
+        },
+        error: (err) => {
+          this.pollingAction.set(null);
+          this.showError(err);
+        },
+      });
   }
 
   stop() {
     this.pollingAction.set('stop');
-    this.vmApi.stop(this.vm().id).pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: () => {
-        this.pollVmState();
-      },
-      error: (err) => {
-        this.pollingAction.set(null);
-        this.showError(err);
-      }
-    });
+    this.vmApi
+      .stop(this.vm().id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.pollVmState();
+        },
+        error: (err) => {
+          this.pollingAction.set(null);
+          this.showError(err);
+        },
+      });
   }
 
   sync() {
-    this.vmApi.sync(this.vm().id).pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: (response) => {
-        this.state.set(response.state);
-        if (this.isFinalState(response.state)) this.pollingAction.set(null);
-      },
-      error: (err) => this.showError(err)
-    });
+    this.vmApi
+      .sync(this.vm().id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.state.set(response.state);
+          if (this.isFinalState(response.state)) this.pollingAction.set(null);
+        },
+        error: (err) => this.showError(err),
+      });
   }
 
   private pollVmState() {
-    interval(2000).pipe(
-      take(120),
-      switchMap(() => this.vmApi.sync(this.vm().id)),
-      takeWhile(response => !this.isFinalState(response.state), true),
-      finalize(() => this.pollingAction.set(null)),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: (response) => {
-        this.state.set(response.state);
-      },
-      error: (err) => this.showError(err)
-    });
+    interval(2000)
+      .pipe(
+        take(120),
+        switchMap(() => this.vmApi.sync(this.vm().id)),
+        takeWhile((response) => !this.isFinalState(response.state), true),
+        finalize(() => this.pollingAction.set(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          this.state.set(response.state);
+        },
+        error: (err) => this.showError(err),
+      });
   }
 
   private showError(error: unknown) {
     const status = error instanceof HttpErrorResponse ? error.status : undefined;
     if (status === 401) return; // session expired: the unauthorized interceptor redirects to login
-    const key = status === 403 ? 'VM_ACTION_FORBIDDEN'
-      : status === 404 ? 'VM_NOT_FOUND'
-      : 'VM_ACTION_FAILED';
+    const key =
+      status === 403 ? 'VM_ACTION_FORBIDDEN' : status === 404 ? 'VM_NOT_FOUND' : 'VM_ACTION_FAILED';
     this.snackBar.open(this.translate.instant(key), this.translate.instant('CLOSE'), {
       duration: 5000,
-      panelClass: ['error-snackbar']
+      panelClass: ['error-snackbar'],
     });
   }
 
   private isFinalState(state: State): boolean {
-    return state === State.Running || state === State.Stopped || state === State.Error || state === State.Destroyed;
+    return (
+      state === State.Running ||
+      state === State.Stopped ||
+      state === State.Error ||
+      state === State.Destroyed
+    );
   }
 }

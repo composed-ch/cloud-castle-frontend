@@ -19,11 +19,11 @@ import { PasswordResetDialog } from '../password-reset-dialog/password-reset-dia
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
   ],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './login-page.css'
+  styleUrl: './login-page.css',
 })
 export class LoginPage {
   private fb = inject(FormBuilder);
@@ -35,12 +35,12 @@ export class LoginPage {
 
   readonly loginForm = this.fb.nonNullable.group({
     username: ['', Validators.required],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
   });
   readonly showPassword = signal(false);
 
   togglePasswordVisibility() {
-    this.showPassword.update(visible => !visible);
+    this.showPassword.update((visible) => !visible);
   }
 
   openResetDialog() {
@@ -58,7 +58,7 @@ export class LoginPage {
         const message = result === 'invalid-credentials' ? 'LOGIN_FAILED' : 'LOGIN_ERROR';
         this.snackBar.open(this.translate.instant(message), this.translate.instant('CLOSE'), {
           duration: 3000,
-          panelClass: ['error-snackbar']
+          panelClass: ['error-snackbar'],
         });
       });
     }

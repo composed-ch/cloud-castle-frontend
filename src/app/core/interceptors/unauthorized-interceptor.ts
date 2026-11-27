@@ -11,16 +11,16 @@ import { Auth } from '../services/auth';
  * expired session, so it is passed through unchanged.
  */
 export const unauthorizedInterceptor: HttpInterceptorFn = (req, next) => {
-    const router = inject(Router);
-    const auth = inject(Auth);
-    return next(req).pipe(
-        catchError((error: HttpErrorResponse) => {
-            if (error.status === 401 && !req.url.endsWith('/login')) {
-                console.error('401 Unauthorized: Token expired or invalid. Redirecting to login.');
-                auth.logout();
-                router.navigate(['/login']);
-            }
-            return throwError(() => error);
-        })
-    );
+  const router = inject(Router);
+  const auth = inject(Auth);
+  return next(req).pipe(
+    catchError((error: HttpErrorResponse) => {
+      if (error.status === 401 && !req.url.endsWith('/login')) {
+        console.error('401 Unauthorized: Token expired or invalid. Redirecting to login.');
+        auth.logout();
+        router.navigate(['/login']);
+      }
+      return throwError(() => error);
+    }),
+  );
 };

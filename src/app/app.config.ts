@@ -11,12 +11,9 @@ import { provideTranslateService } from '@ngx-translate/core';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([
-      jwtInterceptor,
-      unauthorizedInterceptor
-    ])),
+    provideHttpClient(withInterceptors([jwtInterceptor, unauthorizedInterceptor])),
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json' }),
-    })
-  ]
+    }),
+  ],
 };

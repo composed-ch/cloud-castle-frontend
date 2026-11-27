@@ -63,7 +63,9 @@ describe('VmCard', () => {
   it('shows the labels as tooltip on the card title', () => {
     const title = fixture.debugElement.query(By.css('mat-card-title'));
 
-    expect(title.injector.get(MatTooltip).message).toBe('Context: ict‑101\nGroup: class‑a\nOwner: alice');
+    expect(title.injector.get(MatTooltip).message).toBe(
+      'Context: ict‑101\nGroup: class‑a\nOwner: alice',
+    );
   });
 
   it('hides the decorative image from screen readers', () => {
@@ -71,7 +73,9 @@ describe('VmCard', () => {
   });
 
   it('shows the IP address', () => {
-    expect(fixture.nativeElement.querySelector('mat-card-subtitle').textContent).toContain('IP: 10.0.0.1');
+    expect(fixture.nativeElement.querySelector('mat-card-subtitle').textContent).toContain(
+      'IP: 10.0.0.1',
+    );
   });
 
   it('says so when the VM has no public IP', () => {
@@ -188,7 +192,12 @@ describe('VmCard', () => {
   describe('error messages (B7)', () => {
     const httpError = (status: number) => throwError(() => new HttpErrorResponse({ status }));
 
-    for (const [status, key] of [[403, 'VM_ACTION_FORBIDDEN'], [404, 'VM_NOT_FOUND'], [500, 'VM_ACTION_FAILED'], [0, 'VM_ACTION_FAILED']] as const) {
+    for (const [status, key] of [
+      [403, 'VM_ACTION_FORBIDDEN'],
+      [404, 'VM_NOT_FOUND'],
+      [500, 'VM_ACTION_FAILED'],
+      [0, 'VM_ACTION_FAILED'],
+    ] as const) {
       it(`shows ${key} and re-enables Start when start fails with ${status}`, () => {
         vmApi.start.mockReturnValue(httpError(status));
 
@@ -213,7 +222,11 @@ describe('VmCard', () => {
 
       button('Stop VM').click();
 
-      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FAILED', 'CLOSE', expect.anything());
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith(
+        'VM_ACTION_FAILED',
+        'CLOSE',
+        expect.anything(),
+      );
     });
 
     it('shows a message when sync fails', () => {
@@ -221,7 +234,11 @@ describe('VmCard', () => {
 
       button('Sync VM').click();
 
-      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FORBIDDEN', 'CLOSE', expect.anything());
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith(
+        'VM_ACTION_FORBIDDEN',
+        'CLOSE',
+        expect.anything(),
+      );
     });
 
     it('shows a message and re-enables Start when polling fails', () => {
@@ -232,7 +249,11 @@ describe('VmCard', () => {
       vi.advanceTimersByTime(POLL_INTERVAL_MS);
       fixture.detectChanges();
 
-      expect(snackOpen).toHaveBeenCalledExactlyOnceWith('VM_ACTION_FAILED', 'CLOSE', expect.anything());
+      expect(snackOpen).toHaveBeenCalledExactlyOnceWith(
+        'VM_ACTION_FAILED',
+        'CLOSE',
+        expect.anything(),
+      );
       expect(button('Start VM').disabled).toBe(false);
     });
   });

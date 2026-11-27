@@ -36,7 +36,7 @@ describe('Auth.login', () => {
 
   it('stores the session and reports success', () => {
     let result: LoginResult | undefined;
-    auth.login('Alice', 'secret').subscribe(r => result = r);
+    auth.login('Alice', 'secret').subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(loginUrl);
     expect(req.request.body).toEqual({ username: 'alice', password: 'secret' });
@@ -51,7 +51,7 @@ describe('Auth.login', () => {
 
   it('reports invalid credentials on 401, without treating it as an expired session (B7)', () => {
     let result: LoginResult | undefined;
-    auth.login('Alice', 'wrong').subscribe(r => result = r);
+    auth.login('Alice', 'wrong').subscribe((r) => (result = r));
     httpMock.expectOne(loginUrl).flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect(result).toBe('invalid-credentials');
@@ -60,7 +60,7 @@ describe('Auth.login', () => {
 
   it('reports a server error on 500 (B7)', () => {
     let result: LoginResult | undefined;
-    auth.login('Alice', 'secret').subscribe(r => result = r);
+    auth.login('Alice', 'secret').subscribe((r) => (result = r));
     httpMock.expectOne(loginUrl).flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(result).toBe('error');
@@ -68,7 +68,7 @@ describe('Auth.login', () => {
 
   it('reports a server error when the backend is unreachable (B7)', () => {
     let result: LoginResult | undefined;
-    auth.login('Alice', 'secret').subscribe(r => result = r);
+    auth.login('Alice', 'secret').subscribe((r) => (result = r));
     httpMock.expectOne(loginUrl).error(new ProgressEvent('error'));
 
     expect(result).toBe('error');

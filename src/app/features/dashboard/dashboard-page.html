@@ -7,7 +7,9 @@
 } @else if (vms.error()) {
   <div class="dashboard-status" role="alert">
     <p>{{ 'DASHBOARD_LOAD_ERROR' | translate }}</p>
-    <button mat-stroked-button class="retry" type="button" (click)="vms.reload()">{{ 'RETRY' | translate }}</button>
+    <button mat-stroked-button class="retry" type="button" (click)="vms.reload()">
+      {{ 'RETRY' | translate }}
+    </button>
   </div>
 } @else if (vms.value().length === 0) {
   <div class="dashboard-status">

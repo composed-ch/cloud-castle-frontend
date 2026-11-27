@@ -11,10 +11,17 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-password-reset-dialog',
-  imports: [ReactiveFormsModule, MatDialogTitle, MatFormFieldModule, MatInputModule, MatButtonModule, TranslatePipe],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogTitle,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    TranslatePipe,
+  ],
   templateUrl: './password-reset-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './password-reset-dialog.css'
+  styleUrl: './password-reset-dialog.css',
 })
 export class PasswordResetDialog {
   dialogRef = inject(MatDialogRef<PasswordResetDialog>);

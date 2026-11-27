@@ -47,7 +47,11 @@ describe('PasswordResetPage', () => {
 
     await submitValidForm();
 
-    expect(passwordReset.confirmReset).toHaveBeenCalledWith('alice@example.com', 'reset-token', 'abcdefgh1');
+    expect(passwordReset.confirmReset).toHaveBeenCalledWith(
+      'alice@example.com',
+      'reset-token',
+      'abcdefgh1',
+    );
     expect(navigate).toHaveBeenCalledWith(['/login']);
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_CHANGED', 'OK', expect.anything());
   });
@@ -61,7 +65,10 @@ describe('PasswordResetPage', () => {
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', expect.anything());
   });
 
-  for (const [label, control] of [['Show password', 'password'], ['Show password confirmation', 'confirm']]) {
+  for (const [label, control] of [
+    ['Show password', 'password'],
+    ['Show password confirmation', 'confirm'],
+  ]) {
     it(`marks "${label}" as pressed only while the field is visible (B8)`, () => {
       const fixture = TestBed.createComponent(PasswordResetPage);
       fixture.detectChanges();

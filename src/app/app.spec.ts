@@ -31,7 +31,7 @@ describe('App', () => {
   }
 
   function findButton(el: HTMLElement, text: string) {
-    return Array.from(el.querySelectorAll('button')).find(b => b.textContent?.trim() === text);
+    return Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === text);
   }
 
   it('should create the app', () => {
@@ -39,11 +39,15 @@ describe('App', () => {
   });
 
   it('should render the toolbar title', () => {
-    expect(render().el.querySelector('mat-toolbar .title')?.textContent).toContain('Composed Cloud Castle');
+    expect(render().el.querySelector('mat-toolbar .title')?.textContent).toContain(
+      'Composed Cloud Castle',
+    );
   });
 
   it('shows the version from package.json in the toolbar', () => {
-    expect(render().el.querySelector('mat-toolbar .title')?.textContent?.trim()).toBe(`Composed Cloud Castle ${version}`);
+    expect(render().el.querySelector('mat-toolbar .title')?.textContent?.trim()).toBe(
+      `Composed Cloud Castle ${version}`,
+    );
   });
 
   describe('when logged out', () => {
@@ -57,7 +61,9 @@ describe('App', () => {
       const { fixture, el } = render();
 
       TestBed.inject(Auth).login('alice', 'secret').subscribe();
-      TestBed.inject(HttpTestingController).expectOne(() => true).flush({ token: 'token' });
+      TestBed.inject(HttpTestingController)
+        .expectOne(() => true)
+        .flush({ token: 'token' });
       fixture.detectChanges();
 
       expect(el.querySelector('.username')?.textContent).toContain('alice');

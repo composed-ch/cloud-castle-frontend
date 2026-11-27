@@ -2,12 +2,18 @@
   <span class="title">Composed Cloud Castle {{ version }}</span>
   <span class="spacer"></span>
   @if (auth.username()) {
-    <span class="username">Logged in as <em>{{ auth.username() }}</em></span>
+    <span class="username"
+      >Logged in as <em>{{ auth.username() }}</em></span
+    >
   }
   @if (auth.isLoggedIn()) {
     <button mat-button (click)="logout()">Logout</button>
   }
-  <mat-button-toggle-group [value]="currentLang()" (change)="switchLanguage($event.value)" exclusive>
+  <mat-button-toggle-group
+    [value]="currentLang()"
+    (change)="switchLanguage($event.value)"
+    exclusive
+  >
     <mat-button-toggle value="en">EN</mat-button-toggle>
     <mat-button-toggle value="de">DE</mat-button-toggle>
   </mat-button-toggle-group>

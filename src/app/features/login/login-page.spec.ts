@@ -30,7 +30,9 @@ describe('LoginPage', () => {
     fixture.detectChanges();
     fixture.componentInstance.loginForm.setValue({ username: 'alice', password: 'secret' });
     fixture.detectChanges();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('button[type="submit"]')!
+      .click();
   }
 
   it('goes to the dashboard after a successful login', () => {

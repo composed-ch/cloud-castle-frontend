@@ -8,9 +8,8 @@ export const routes: Routes = [
   { path: 'password-reset/:token', component: PasswordResetPage },
   {
     path: '',
-    loadComponent: () => import('./features/dashboard/dashboard-page')
-      .then(m => m.DashboardPage),
-    canActivate: [authGuard]
+    loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+    canActivate: [authGuard],
   },
-  { path: '**', redirectTo: '' }
-]
+  { path: '**', redirectTo: '' },
+];

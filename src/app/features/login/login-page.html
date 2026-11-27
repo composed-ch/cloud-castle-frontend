@@ -2,15 +2,26 @@
 
 <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
   <mat-form-field appearance="fill">
-    <mat-label>{{ 'USERNAME' | translate}}</mat-label>
-    <input matInput formControlName="username" required>
+    <mat-label>{{ 'USERNAME' | translate }}</mat-label>
+    <input matInput formControlName="username" required />
   </mat-form-field>
 
   <mat-form-field appearance="fill">
     <mat-label>{{ 'PASSWORD' | translate }}</mat-label>
-    <input matInput required [type]="showPassword() ? 'text' : 'password'" formControlName="password">
-    <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
-      aria-label="Show password" [attr.aria-pressed]="showPassword()">
+    <input
+      matInput
+      required
+      [type]="showPassword() ? 'text' : 'password'"
+      formControlName="password"
+    />
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      (click)="togglePasswordVisibility()"
+      aria-label="Show password"
+      [attr.aria-pressed]="showPassword()"
+    >
       <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
   </mat-form-field>

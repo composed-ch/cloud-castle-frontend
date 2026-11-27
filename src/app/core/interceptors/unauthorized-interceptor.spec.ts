@@ -36,7 +36,7 @@ describe('unauthorizedInterceptor', () => {
 
   function respondWith(status: number) {
     let error: unknown;
-    http.get('/instances').subscribe({ error: e => error = e });
+    http.get('/instances').subscribe({ error: (e) => (error = e) });
     httpMock.expectOne('/instances').flush(null, { status, statusText: 'Error' });
     return error;
   }
@@ -52,7 +52,7 @@ describe('unauthorizedInterceptor', () => {
 
   it('passes a 401 from the login request through unchanged (B7)', () => {
     let error: unknown;
-    http.post('/login', {}).subscribe({ error: e => error = e });
+    http.post('/login', {}).subscribe({ error: (e) => (error = e) });
     httpMock.expectOne('/login').flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect((error as { status: number }).status).toBe(401);
