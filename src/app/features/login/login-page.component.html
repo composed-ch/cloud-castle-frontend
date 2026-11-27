@@ -10,7 +10,7 @@
     <mat-label>{{ 'PASSWORD' | translate }}</mat-label>
     <input matInput required [type]="showPassword ? 'text' : 'password'" formControlName="password">
     <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
-      [attr.aria-label]="'Toggle password visibility'" [attr.aria-pressed]="!showPassword">
+      aria-label="Show password" [attr.aria-pressed]="showPassword">
       <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
   </mat-form-field>

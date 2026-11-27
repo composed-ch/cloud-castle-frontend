@@ -57,4 +57,23 @@ describe('PasswordResetPageComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(snackOpen).toHaveBeenCalledWith('PASSWORD_RESET_FAILED', 'OK', jasmine.anything());
   });
+
+  for (const [label, control] of [['Show password', 'password'], ['Show password confirmation', 'confirm']]) {
+    it(`marks "${label}" as pressed only while the field is visible (B8)`, () => {
+      const fixture = TestBed.createComponent(PasswordResetPageComponent);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const toggle = el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+      const input = el.querySelector<HTMLInputElement>(`input[formControlName="${control}"]`)!;
+
+      expect(toggle.getAttribute('aria-pressed')).toBe('false');
+      expect(input.type).toBe('password');
+
+      toggle.click();
+      fixture.detectChanges();
+
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      expect(input.type).toBe('text');
+    });
+  }
 });

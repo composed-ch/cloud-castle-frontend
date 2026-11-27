@@ -53,4 +53,21 @@ describe('LoginPageComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(snackOpen).toHaveBeenCalledWith('LOGIN_ERROR', 'CLOSE', jasmine.anything());
   });
+
+  it('marks the show-password button as pressed only while the password is visible (B8)', () => {
+    const fixture = TestBed.createComponent(LoginPageComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="Show password"]')!;
+    const input = el.querySelector<HTMLInputElement>('input[formControlName="password"]')!;
+
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(input.type).toBe('password');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(input.type).toBe('text');
+  });
 });
