@@ -9,3 +9,9 @@ export enum State {
   Error = 'error',
   Destroyed = 'destroyed',
 }
+
+const FINAL_STATES: readonly State[] = [State.Running, State.Stopped, State.Error, State.Destroyed];
+
+export function isFinalState(state: State): boolean {
+  return FINAL_STATES.includes(state);
+}

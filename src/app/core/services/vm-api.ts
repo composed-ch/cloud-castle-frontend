@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, interval, map, switchMap, take, takeWhile } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Vm } from '../../core/models/vm';
 import { RawVm, mapVms, toState } from '../mappers/vm-mapper';
 import { environment } from '../../../environments/environment';
+import { State, isFinalState } from '../models/state';
 
-import { State } from '../models/state';
+const POLL_INTERVAL_MS = 2000;
+const MAX_POLLS = 120;
 
 @Injectable({ providedIn: 'root' })
 export class VmApi {
@@ -30,5 +32,22 @@ export class VmApi {
 
   stop(id: string): Observable<void> {
     return this.http.get<void>(`${environment.backendUrl}/instance/${id}/stop`);
+  }
+
+  startAndWatch(id: string): Observable<State> {
+    return this.start(id).pipe(switchMap(() => this.watchState(id)));
+  }
+
+  stopAndWatch(id: string): Observable<State> {
+    return this.stop(id).pipe(switchMap(() => this.watchState(id)));
+  }
+
+  private watchState(id: string): Observable<State> {
+    return interval(POLL_INTERVAL_MS).pipe(
+      take(MAX_POLLS),
+      switchMap(() => this.sync(id)),
+      map((response) => response.state),
+      takeWhile((state) => !isFinalState(state), true),
+    );
   }
 }
