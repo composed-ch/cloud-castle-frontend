@@ -5,6 +5,10 @@ function isState(value: any): value is State {
     return Object.values(State).includes(value);
 }
 
+export function toState(value: unknown): State {
+    return isState(value) ? value : State.Error;
+}
+
 
 export function mapVm(raw: any): Vm {
     return {
@@ -12,7 +16,7 @@ export function mapVm(raw: any): Vm {
         name: raw.name,
         labels: raw.labels ?? {},
         ip: raw.ip,
-        state: isState(raw.state) ? raw.state : State.Error
+        state: toState(raw.state)
     };
 }
 

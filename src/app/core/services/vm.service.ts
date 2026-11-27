@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Vm } from '../../core/models/vm.model';
-import { mapVms } from '../mappers/vm.mapper';
+import { mapVms, toState } from '../mappers/vm.mapper';
 import { environment } from '../../../environments/environment';
 
 import { State } from '../models/state.enum';
@@ -22,7 +22,7 @@ export class VmService {
   sync(id: string): Observable<{ state: State }> {
     return this.http.get<{ state: string }>(`${environment.backendUrl}/instance/${id}/state`).pipe(
       map(response => ({
-        state: response.state as State
+        state: toState(response.state)
       }))
     );
   }
