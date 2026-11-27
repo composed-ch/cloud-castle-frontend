@@ -2,7 +2,6 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { VmApi } from '../../core/services/vm-api';
 import { VmCard } from '../../shared/vm-card/vm-card';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -14,7 +13,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   imports: [
     TranslatePipe,
     VmCard,
-    MatSlideToggleModule,
     MatButtonModule,
     MatProgressSpinnerModule
   ],

@@ -1,9 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { Auth } from './core/services/auth';
 import { TranslateService } from '@ngx-translate/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -21,9 +19,7 @@ function savedLanguage(): string {
   imports: [
     RouterOutlet,
     MatToolbarModule,
-    MatIconModule,
     MatButtonModule,
-    MatDividerModule,
     MatButtonToggleModule
   ],
   templateUrl: './app.html',
@@ -35,7 +31,6 @@ export class App {
   private router = inject(Router);
   private translate = inject(TranslateService);
 
-  title = 'Composed Cloud Castle';
   currentYear = new Date().getFullYear();
   readonly currentLang = signal(savedLanguage());
 

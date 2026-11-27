@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Vm } from '../../core/models/vm';
 import { mapVms, toState } from '../mappers/vm-mapper';
@@ -11,7 +11,7 @@ import { State } from '../models/state';
 export class VmApi {
   private http = inject(HttpClient);
 
-  getVms(simulate: boolean = false): Observable<Vm[]> {
+  getVms(): Observable<Vm[]> {
     const data$ = this.http.get<any[]>(`${environment.backendUrl}/instances`);
     return data$.pipe(
       map(mapVms)
