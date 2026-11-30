@@ -27,11 +27,11 @@ export class VmApi {
   }
 
   start(id: string): Observable<void> {
-    return this.http.get<void>(`${environment.backendUrl}/instance/${id}/start`);
+    return this.http.post<void>(`${environment.backendUrl}/instance/${id}/start`, null);
   }
 
   stop(id: string): Observable<void> {
-    return this.http.get<void>(`${environment.backendUrl}/instance/${id}/stop`);
+    return this.http.post<void>(`${environment.backendUrl}/instance/${id}/stop`, null);
   }
 
   startAndWatch(id: string): Observable<State> {

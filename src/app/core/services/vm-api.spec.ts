@@ -80,7 +80,7 @@ describe('VmApi watching start and stop', () => {
 
   it('starts the VM, then reports its state until it is running', () => {
     const { result } = watch(service.startAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/start`).flush(null);
+    httpMock.expectOne({ method: 'POST', url: `${vmUrl}/start` }).flush(null);
 
     poll('starting');
     poll('running');
@@ -92,7 +92,7 @@ describe('VmApi watching start and stop', () => {
 
   it('stops the VM, then reports its state until it is stopped', () => {
     const { result } = watch(service.stopAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/stop`).flush(null);
+    httpMock.expectOne({ method: 'POST', url: `${vmUrl}/stop` }).flush(null);
 
     poll('stopping');
     poll('stopped');
@@ -104,7 +104,7 @@ describe('VmApi watching start and stop', () => {
 
   it('gives up when the VM never reaches a final state (B1)', () => {
     const { result } = watch(service.startAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/start`).flush(null);
+    httpMock.expectOne({ method: 'POST', url: `${vmUrl}/start` }).flush(null);
 
     for (let i = 0; i < MAX_POLLS; i++) poll('starting');
 
@@ -114,7 +114,9 @@ describe('VmApi watching start and stop', () => {
 
   it('does not poll when the start request fails', () => {
     const { result } = watch(service.startAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/start`).flush(null, { status: 500, statusText: 'Server Error' });
+    httpMock
+      .expectOne({ method: 'POST', url: `${vmUrl}/start` })
+      .flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(result.error).toBeDefined();
     expectNoMorePolls();
@@ -122,7 +124,7 @@ describe('VmApi watching start and stop', () => {
 
   it('reports a failing poll and stops polling', () => {
     const { result } = watch(service.startAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/start`).flush(null);
+    httpMock.expectOne({ method: 'POST', url: `${vmUrl}/start` }).flush(null);
 
     vi.advanceTimersByTime(POLL_INTERVAL_MS);
     httpMock.expectOne(`${vmUrl}/state`).flush(null, { status: 500, statusText: 'Server Error' });
@@ -133,7 +135,7 @@ describe('VmApi watching start and stop', () => {
 
   it('stops polling when nobody listens any more (B2)', () => {
     const { subscription } = watch(service.startAndWatch('vm-1'));
-    httpMock.expectOne(`${vmUrl}/start`).flush(null);
+    httpMock.expectOne({ method: 'POST', url: `${vmUrl}/start` }).flush(null);
     poll('starting');
 
     subscription.unsubscribe();
