@@ -1,6 +1,12 @@
 .vm-card {
   min-width: 240px;
   padding: 20px;
+  --mat-card-title-text-size: var(--mat-sys-title-medium-size);
+  --mat-card-title-text-line-height: var(--mat-sys-title-medium-line-height);
+  --mat-card-title-text-weight: var(--mat-sys-title-medium-weight);
+  --mat-card-subtitle-text-size: var(--mat-sys-body-medium-size);
+  --mat-card-subtitle-text-line-height: var(--mat-sys-body-medium-line-height);
+  --mat-card-subtitle-text-weight: var(--mat-sys-body-medium-weight);
 }
 
 mat-card-header {
@@ -28,10 +34,6 @@ mat-card-actions {
     width: 48px;
     height: 48px;
     font-size: 24px;
-  }
-
-  mat-icon {
-    font-size: 28px;
   }
 }
 

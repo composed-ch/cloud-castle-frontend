@@ -30,7 +30,11 @@ body {
 
 body {
   margin: 0;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font: var(--mat-sys-body-medium);
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
 }
 
 .multiline-tooltip {
