@@ -9,14 +9,24 @@
   @if (auth.isLoggedIn()) {
     <button mat-button (click)="logout()">{{ 'LOGOUT' | translate }}</button>
   }
-  <mat-button-toggle-group
-    [value]="currentLang()"
-    (change)="switchLanguage($event.value)"
-    exclusive
-  >
-    <mat-button-toggle value="en">EN</mat-button-toggle>
-    <mat-button-toggle value="de">DE</mat-button-toggle>
-  </mat-button-toggle-group>
+  <button mat-button [matMenuTriggerFor]="languageMenu" [attr.aria-label]="'LANGUAGE' | translate">
+    <mat-icon>language</mat-icon>
+    {{ currentLang() | uppercase }}
+  </button>
+  <mat-menu #languageMenu="matMenu" xPosition="before">
+    @for (language of languages; track language.code) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="language.code === currentLang()"
+        [attr.lang]="language.code"
+        (click)="switchLanguage(language.code)"
+      >
+        <mat-icon>{{ language.code === currentLang() ? 'check' : '' }}</mat-icon>
+        {{ language.name }}
+      </button>
+    }
+  </mat-menu>
 </mat-toolbar>
 
 <main class="content">

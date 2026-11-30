@@ -155,6 +155,49 @@ describe('App', () => {
       expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('en');
     });
 
+    function languageButton(el: HTMLElement) {
+      return el.querySelector<HTMLButtonElement>('button[aria-label="LANGUAGE"]')!;
+    }
+
+    function openLanguageMenu(fixture: ReturnType<typeof render>['fixture']) {
+      languageButton(fixture.nativeElement).click();
+      fixture.detectChanges();
+      return Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+    }
+
+    it('shows the current language on the language button', () => {
+      const { fixture, el } = render();
+      expect(languageButton(el).textContent).toContain('EN');
+
+      fixture.componentInstance.switchLanguage('de');
+      fixture.detectChanges();
+
+      expect(languageButton(el).textContent).toContain('DE');
+    });
+
+    it('lists the languages in their own names and marks the current one', () => {
+      localStorage.setItem('appLanguage', 'de');
+      const items = openLanguageMenu(render().fixture);
+
+      expect(items.map((i) => [i.textContent?.trim(), i.lang, i.ariaChecked])).toEqual([
+        ['English', 'en', 'false'],
+        ['check Deutsch', 'de', 'true'],
+      ]);
+    });
+
+    it('switches the language from the menu', () => {
+      const { fixture, el } = render();
+
+      openLanguageMenu(fixture)
+        .find((i) => i.lang === 'de')!
+        .click();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('de');
+      expect(localStorage.getItem('appLanguage')).toBe('de');
+      expect(languageButton(el).textContent).toContain('DE');
+    });
+
     it('should switch and persist the language', () => {
       const { fixture } = render();
       const translate = TestBed.inject(TranslateService);

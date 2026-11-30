@@ -30,6 +30,7 @@
   "PASSWORDS_DO_NOT_MATCH": "Passwörter stimmen nicht überein.",
   "LOGGED_IN_AS": "Angemeldet als",
   "LOGOUT": "Abmelden",
+  "LANGUAGE": "Sprache",
   "IP_ADDRESS": "IP: {{ip}}",
   "LABEL_CONTEXT": "Kontext",
   "LABEL_GROUP": "Gruppe",

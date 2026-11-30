@@ -30,6 +30,7 @@
   "PASSWORDS_DO_NOT_MATCH": "Passwords do not match.",
   "LOGGED_IN_AS": "Logged in as",
   "LOGOUT": "Logout",
+  "LANGUAGE": "Language",
   "IP_ADDRESS": "IP: {{ip}}",
   "LABEL_CONTEXT": "Context",
   "LABEL_GROUP": "Group",
