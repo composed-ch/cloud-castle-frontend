@@ -18,7 +18,7 @@ export function toState(value: unknown): State {
 }
 
 function toIp(value: unknown): string | null {
-  return typeof value === 'string' && value !== '' && value !== '<nil>' ? value : null;
+  return typeof value === 'string' && value !== '' ? value : null;
 }
 
 export function mapVm(raw: RawVm): Vm {
